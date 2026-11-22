@@ -246,9 +246,30 @@ const logout = async (req, res) => {
   }
 };
 
+/**
+ * Log in as the shared demo account (created by the seed script), so
+ * visitors can try the app without signing up.
+ * @param {Object} req - Request object
+ * @param {Object} res - Response object
+ */
+const demoLogin = async (req, res) => {
+  const user = await User.findDemo();
+
+  if (!user) {
+    return res.status(503).json({ message: "The demo account is not set up yet", code: "DEMO_UNAVAILABLE" });
+  }
+
+  const { accessToken, refreshToken } = generateTokens(user);
+  await Token.storeRefreshToken(user._id, refreshToken);
+
+  const { password: _, ...userWithoutPassword } = user;
+  res.json({ accessToken, refreshToken, user: userWithoutPassword });
+};
+
 module.exports = {
   signup,
   login,
+  demoLogin,
   forgotPassword,
   resetPassword,
   refreshToken,

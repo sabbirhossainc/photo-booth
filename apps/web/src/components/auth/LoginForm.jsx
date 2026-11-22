@@ -5,7 +5,7 @@ import { useAuth } from "../../hooks/useAuth";
 
 import { api } from "../../api/index";
 import { useState } from "react";
-import { HOME_ROUTE, LOGIN_ENDPOINT, PROFILE_EDIT_ROUTE } from "../../consts";
+import { DEMO_LOGIN_ENDPOINT, HOME_ROUTE, LOGIN_ENDPOINT, PROFILE_EDIT_ROUTE } from "../../consts";
 import { saveToLocalStorage } from "../../helpers/localStorage";
 import { useDialog } from "../../hooks";
 import SuccessDialog from "../modals/SuccessDialog";
@@ -23,8 +23,27 @@ const LoginForm = () => {
   } = useForm();
 
   const [show, setShow] = useState(false);
- 
+
   const [loginSuccess, setLoginSuccess] = useState(false);
+  const [demoLoading, setDemoLoading] = useState(false);
+
+  // One click: log in as the shared demo account and go to the feed
+  const tryDemo = async () => {
+    setDemoLoading(true);
+    try {
+      const response = await api.post(DEMO_LOGIN_ENDPOINT);
+      setAuth(response.data);
+      saveToLocalStorage("auth:cred", response.data);
+      navigate(HOME_ROUTE);
+    } catch ({ response }) {
+      setError("root.random", {
+        type: "random",
+        message: response?.data?.message || "The demo is unavailable right now",
+      });
+    } finally {
+      setDemoLoading(false);
+    }
+  };
 
   const submitForm = async (formData) => {
     try {
@@ -33,7 +52,6 @@ const LoginForm = () => {
       if (response.status === 200) {
         const { accessToken } = response.data;
         if (accessToken) {
-          console.log(`Login time auth token: ${accessToken}`);
           setLoginSuccess(true);
           setAuth(response.data);
           saveToLocalStorage("auth:cred", response.data);
@@ -110,8 +128,8 @@ const LoginForm = () => {
       <div className="or-separator">OR</div>
 
       <div className="mb-4">
-        <button type="submit" className="login-button" disabled>
-          Log in with Google
+        <button type="button" className="login-button" onClick={tryDemo} disabled={demoLoading}>
+          {demoLoading ? "Opening the demo..." : "Try the demo"}
         </button>
       </div>
     </form>

@@ -56,6 +56,14 @@ class User {
   }
   
   /**
+   * Find the shared demo account (created by the seed script)
+   * @returns {Object|null} Demo user
+   */
+  static async findDemo() {
+    return await db.users.findOne({ isDemo: true });
+  }
+
+  /**
    * Find a user by ID
    * @param {String} id - User ID
    * @returns {Object} Found user

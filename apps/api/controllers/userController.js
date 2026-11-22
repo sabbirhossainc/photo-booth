@@ -106,6 +106,11 @@ const changePassword = async (req, res) => {
   try {
     const { currentPassword, newPassword } = req.body;
 
+    // The shared demo account's password must stay the same for everyone
+    if (req.user.isDemo) {
+      return res.status(403).json({ message: "The demo account's password can't be changed", code: "DEMO_READ_ONLY" });
+    }
+
     // Validate input
     if (!currentPassword || !newPassword) {
       return res.status(400).json({ message: "Current password and new password are required" });

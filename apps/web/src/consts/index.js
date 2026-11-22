@@ -23,6 +23,7 @@ export const COMMENT_DELETE_ENDPOINT = (id) => `/posts/comment/${id}`;
 export const LOGIN_ENDPOINT = "/auth/login";
 export const REGISTER_ENDPOINT = "/auth/signup";
 export const LOGOUT_ENDPOINT = "/auth/logout";
+export const DEMO_LOGIN_ENDPOINT = "/auth/demo";
 
 export const CURRENT_USER_ENDPOINT = "/users/me";
 export const USER_PROFILE_ENDPOINT = (id) => `/users/${id}`;

@@ -11,6 +11,9 @@ router.post("/signup", catchAsync(authController.signup));
 // Login a user
 router.post("/login", catchAsync(authController.login));
 
+// Log in as the shared demo account
+router.post("/demo", catchAsync(authController.demoLogin));
+
 // Password reset needs an email channel to deliver the token. There is none
 // yet, so both endpoints are switched off in production.
 const disabledInProduction = (req, res, next) => {

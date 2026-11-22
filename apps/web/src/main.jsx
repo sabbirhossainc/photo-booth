@@ -8,6 +8,7 @@ import App from "./App.jsx";
 import PostProvider from "./providers/PostProvider.jsx";
 import AuthProvider from "./providers/AuthProvider.jsx";
 import PortalProvider from "./providers/PortalProvider.jsx";
+import ServerGate from "./components/common/ServerGate.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -15,7 +16,9 @@ createRoot(document.getElementById("root")).render(
       <PortalProvider>
         <AuthProvider>
           <PostProvider>
-            <App />
+            <ServerGate>
+              <App />
+            </ServerGate>
           </PostProvider>
         </AuthProvider>
       </PortalProvider>
