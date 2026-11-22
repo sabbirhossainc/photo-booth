@@ -26,6 +26,7 @@ export const REGISTER_ENDPOINT = "/auth/signup";
 export const CURRENT_USER_ENDPOINT = "/users/me";
 export const USER_PROFILE_ENDPOINT = (id) => `/users/${id}`;
 export const CHANGE_USER_AVATAR = "/users/me/avatar";
+export const UPLOAD_SIGNATURE_ENDPOINT = "/uploads/signature";
 
 export const CHANGE_PASSWORD_ENDPOINT = "/users/me/password";
 export const RESET_PASSWORD_ENDPOINT = "/auth/reset-password";

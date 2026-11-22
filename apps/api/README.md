@@ -77,13 +77,13 @@ All paths are prefixed with `/api`. "Auth" means the request needs an `Authoriza
 | GET | `/users/me` | yes | Current user |
 | GET | `/users/:id` | — | A user's public profile |
 | PATCH | `/users/me` | yes | Update `name`, `bio`, `website`, `gender` |
-| PATCH | `/users/me/avatar` | yes | Change avatar |
+| PATCH | `/users/me/avatar` | yes | Change avatar: JSON `{ avatar, avatarPublicId }` (see Image uploads) |
 | PATCH | `/users/me/password` | yes | Change password (`currentPassword`, `newPassword`) |
 | POST | `/users/:id/poke` | yes | Poke another user |
 | GET | `/posts?page=&limit=` | — | Feed, newest first |
 | GET | `/posts/:id` | — | One post with likes and comments |
 | GET | `/posts/user/:userId` | — | A user's posts |
-| POST | `/posts` | yes | Create a post |
+| POST | `/posts` | yes | Create a post: JSON `{ caption, image, imagePublicId }` (see Image uploads) |
 | PATCH | `/posts/:id` | yes | Edit your post's caption |
 | DELETE | `/posts/:id` | yes | Delete your post |
 | POST | `/posts/:id/like` | yes | Like or unlike |
@@ -93,6 +93,43 @@ All paths are prefixed with `/api`. "Auth" means the request needs an `Authoriza
 | GET | `/notifications` | yes | Your notifications, newest first |
 | PATCH | `/notifications/:id/read` | yes | Mark as read |
 | PATCH | `/notifications/:id/unread` | yes | Mark as unread |
+| POST | `/uploads/signature` | yes | Get a signature to upload one image to Cloudinary: `{ kind: "post" \| "avatar" }` |
+
+### Image uploads
+
+Images go **straight from the browser to Cloudinary**. The API only signs the upload and stores the resulting URL,
+so image bytes never pass through it.
+
+```
+Browser                          API                         Cloudinary
+   | POST /api/uploads/signature  |                              |
+   |  { kind: "post" }  --------> |  signs timestamp + folder    |
+   | <-------- { cloudName, apiKey, timestamp, folder,           |
+   |             allowedFormats, signature, uploadUrl }          |
+   |                                                             |
+   | POST uploadUrl (multipart: file, api_key, timestamp,        |
+   |   signature, folder, allowed_formats) --------------------> |
+   | <------------------------------ { secure_url, public_id }   |
+   |                                                             |
+   | POST /api/posts { caption, image: secure_url,               |
+   |                   imagePublicId: public_id } ->             |
+```
+
+Rules:
+
+- **Signature request:** `kind` must be `post` or `avatar`. Without a token it gets `401`. If Cloudinary isn't
+  configured it gets `503` with code `MEDIA_UNAVAILABLE`.
+- **Signatures are scoped** to the folder `photobooth/<prod|dev>/<kind>s` and the formats jpg, jpeg, png, webp
+  and gif.
+- **The API accepts an image only from this app's account and folder:**
+  - `image` must start with `https://res.cloudinary.com/<cloud>/image/upload/`
+  - the public id must be in the folder for that kind
+  - anything else gets `400`
+  - a post can't be created without an image
+- **Size and type** are checked by the web app before uploading: images only, 5 MB at most.
+- **Cleanup:** replacing an avatar, or deleting a post, deletes the old image from Cloudinary. This is best effort:
+  a failure is logged and never fails the request.
+- **Editing:** `PATCH /posts/:id` only edits the caption. A post's image can't be changed.
 
 ### Auth error codes
 

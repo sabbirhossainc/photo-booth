@@ -41,7 +41,7 @@
 - [ ] 4.7 Frontend: add a small upload helper (fetch a signature, check type and 5 MB, post to Cloudinary, return `{url, publicId}`) and use it in create post; block Post when there's no image (fix the `Object.entries(null)` crash in `PostCreateHeader.jsx`), and clear `newPost.image` when the preview X is pressed. Verify that creating a post with an image shows it in the feed, a 7 MB file shows an error, and Post with no image shows an error without a request
 - [ ] 4.8 Frontend: switch `ProfileEditHeader.jsx` to the upload helper and attach the file-input listener once, not on every click; verify that changing the avatar three times in a row makes exactly three uploads and updates the sidebar avatar
 - [ ] 4.9 Frontend: make `constuctImgUrl` return absolute `http(s)` URLs unchanged and keep the fallback for empty values; verify that post images, avatars, likes and notification avatars all render
-- [ ] 4.10 Document the upload flow and the new request shapes in `apps/api/README.md`; verify they match the implemented endpoints
+- [x] 4.10 Document the upload flow and the new request shapes in `apps/api/README.md`; verify they match the implemented endpoints
 
 ## 5. Auth session fixes
 

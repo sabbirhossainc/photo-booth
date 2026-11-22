@@ -1,23 +1,36 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { HOME_ROUTE, POSTS_ENDPOINT } from "../../../consts";
 import { useAxios, usePost } from "../../../hooks";
 import { actions } from "../../../actions";
+import { uploadImage, validateImage } from "../../../utils/uploadImage";
 
 const PostCreateHeader = () => {
   const navigate = useNavigate();
   const { newPost, setNewPost, dispatch } = usePost();
   const { api } = useAxios();
-  const formData = new FormData();
+  const [submitting, setSubmitting] = useState(false);
 
   const createPost = async (e) => {
     e.stopPropagation();
-    // Append data to FormData
-    for (const [key, value] of Object.entries(newPost)) {
-      formData.append(key, value);
+    if (submitting) return;
+
+    // A post needs an image; check it before any request is sent
+    const problem = validateImage(newPost?.image);
+    if (problem) {
+      dispatch({ type: actions.post.DATA_FETCH_ERROR, error: problem });
+      return;
     }
 
+    setSubmitting(true);
     try {
-      const response = await api.post(POSTS_ENDPOINT, formData); 
+      // Upload the image straight to Cloudinary, then create the post with its URL
+      const { url, publicId } = await uploadImage(api, newPost.image, "post");
+      const response = await api.post(POSTS_ENDPOINT, {
+        caption: newPost?.caption ?? "",
+        image: url,
+        imagePublicId: publicId,
+      });
 
       if (response.status === 201) {
         setNewPost(null);
@@ -29,12 +42,12 @@ const PostCreateHeader = () => {
         });
         navigate(HOME_ROUTE);
       }
-    } catch ({ response }) {
-      console.error("createPost ~ error:", response?.data?.message);
-      dispatch({
-        type: actions.post.DATA_FETCH_ERROR,
-        error: response?.data?.message,
-      });
+    } catch (error) {
+      const message = error?.response?.data?.message || error?.message || "Could not create the post";
+      console.error("createPost ~ error:", message);
+      dispatch({ type: actions.post.DATA_FETCH_ERROR, error: message });
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -48,10 +61,11 @@ const PostCreateHeader = () => {
       </button>
       <h1 className="text-base font-semibold">Create new post</h1>
       <button
-        className="text-blue-500 font-semibold cursor-pointer"
+        className="text-blue-500 font-semibold cursor-pointer disabled:opacity-50"
         onClick={createPost}
+        disabled={submitting}
       >
-        Post
+        {submitting ? "Posting..." : "Post"}
       </button>
     </header>
   );

@@ -1,10 +1,13 @@
 import FallbackUserIcon from "../assets/articles/author-1.svg";
 
+/**
+ * Resolve a stored image value to something an <img> can load.
+ * Images are stored as absolute Cloudinary URLs and are returned unchanged;
+ * anything else (empty, missing) falls back to the default avatar.
+ */
 export const constuctImgUrl = (img) => {
-  if (!img || typeof img !== 'string' || img.trim() === '') {
-    return FallbackUserIcon;
+  if (typeof img === "string" && /^https?:\/\//i.test(img.trim())) {
+    return img.trim();
   }
-
-  const imageOrigin = new URL(import.meta.env.VITE_SERVER_BASE_URL).origin;
-  return `${imageOrigin}/${img}`;
+  return FallbackUserIcon;
 };

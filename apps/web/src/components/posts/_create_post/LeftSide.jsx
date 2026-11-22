@@ -1,24 +1,35 @@
 import { useState } from "react";
 import { usePost } from "../../../hooks";
 import { Cross } from "../../../utils/svgs";
+import { validateImage } from "../../../utils/uploadImage";
 
 const LeftSide = () => {
   const [imageSrc, setImageSrc] = useState(null);
   const { setNewPost } = usePost();
 
+  const clearImage = () => {
+    setImageSrc(null);
+    setNewPost((prev) => ({ ...prev, image: undefined }));
+    // Reset the input so picking the same file again still fires onChange
+    const input = document.getElementById("imageUploadInput");
+    if (input) input.value = "";
+  };
+
   const handleImageChange = (event) => {
     const file = event.target.files[0];
-    if (file && file.type.startsWith("image/")) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImageSrc(reader.result);
-        setNewPost((prev) => ({ ...prev, image: file }));
-      };
-      reader.readAsDataURL(file);
-    } else {
-      alert("Please give a valid image!");
-      setImageSrc(null);
+    const problem = validateImage(file);
+    if (problem) {
+      alert(problem);
+      clearImage();
+      return;
     }
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setImageSrc(reader.result);
+      setNewPost((prev) => ({ ...prev, image: file }));
+    };
+    reader.readAsDataURL(file);
   };
 
   const triggerFileInput = () => {
@@ -39,7 +50,7 @@ const LeftSide = () => {
         <div className="relative">
           <span
             className="absolute right-2 top-2 cursor-pointer"
-            onClick={() => setImageSrc(null)}
+            onClick={clearImage}
           >
             <Cross className="h-5 w-5"/>
           </span>

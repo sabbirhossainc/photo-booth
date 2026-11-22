@@ -5,6 +5,7 @@ import { CHANGE_USER_AVATAR } from "../../consts";
 import { saveToLocalStorage } from "../../helpers/localStorage";
 import { constuctImgUrl } from "../../helpers/constuctImgUrl";
 import ToastDialog from "../modals/ToastDialog";
+import { uploadImage, validateImage } from "../../utils/uploadImage";
 
 const ProfileEditHeader = () => {
   const { state, dispatch } = useProfile();
@@ -18,20 +19,28 @@ const ProfileEditHeader = () => {
 
   const handleUploadImage = (event) => {
     event.preventDefault();
-
-    fileUploaderRef.current.addEventListener("change", updateProfileImage);
     fileUploaderRef.current.click();
   };
 
-  const updateProfileImage = async () => {
+  // Attached once via the input's onChange, so each pick uploads exactly once
+  const updateProfileImage = async (event) => {
+    const input = event.target;
+    const file = input.files?.[0];
+    // Reset so picking the same file again still fires onChange
+    input.value = "";
+    if (!file) return;
+
+    const problem = validateImage(file);
+    if (problem) {
+      dispatch({ type: actions.profile.DATA_FETCH_ERROR, error: problem });
+      return;
+    }
+
     dispatch({ type: actions.profile.DATA_FETCHING });
     try {
-      const formData = new FormData();
-      for (const file of fileUploaderRef.current.files) {
-        formData.append("avatar", file);
-      }
-
-      const response = await api.patch(CHANGE_USER_AVATAR, formData);
+      // Upload straight to Cloudinary, then save the URL on the profile
+      const { url, publicId } = await uploadImage(api, file, "avatar");
+      const response = await api.patch(CHANGE_USER_AVATAR, { avatar: url, avatarPublicId: publicId });
       if (response.status === 200) {
         const { user, message } = response.data || {};
         dispatch({
@@ -45,10 +54,10 @@ const ProfileEditHeader = () => {
           return updateAuth;
         });
       }
-    } catch ({ response }) {
+    } catch (error) {
       dispatch({
         type: actions.profile.DATA_FETCH_ERROR,
-        error: response?.data?.message,
+        error: error?.response?.data?.message || error?.message || "Could not change the photo",
       });
     }
   };
@@ -86,7 +95,14 @@ const ProfileEditHeader = () => {
         >
           Change photo
         </button>
-        <input id="file" type="file" ref={fileUploaderRef} hidden />
+        <input
+          id="file"
+          type="file"
+          accept="image/*"
+          ref={fileUploaderRef}
+          onChange={updateProfileImage}
+          hidden
+        />
       </div>
     </div>
   );
