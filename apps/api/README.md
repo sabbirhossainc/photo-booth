@@ -53,6 +53,38 @@ built-in fallback secrets.
 - **Password reset:** `/api/auth/forgot-password` and `/api/auth/reset-password` return `501` in production, because
   there's no email channel to deliver reset tokens yet. Reset tokens are never logged.
 
+## Demo account and seed data
+
+```bash
+npm run seed        # from the repo root
+```
+
+The seed needs `MONGODB_URI`, the three `CLOUDINARY_*` variables, `DEMO_EMAIL` and `DEMO_PASSWORD`. It writes to the
+database in `MONGODB_DB` and the Cloudinary folder `photobooth/<prod|dev>/seed`.
+
+What it creates:
+
+- **The demo account** (`DEMO_EMAIL` / `DEMO_PASSWORD`). Visitors reach it with the **Try the demo** button on the
+  login page, which calls `POST /api/auth/demo`.
+- **Three sample users.** They have random passwords nobody knows, so nobody can log in as them.
+- **Seven sample posts** with likes and comments, plus a few notifications for the demo account.
+- **Photos:** free, Unsplash-licensed images from Picsum, downloaded and stored in Cloudinary under fixed names.
+
+It's safe to run again; everything uses fixed ids, so nothing is duplicated. Each run also **resets the demo
+account**:
+
+- the demo profile and password go back to the seeded values
+- posts created while logged in as the demo user are deleted, with their comments, notifications and images
+- seed posts get their original captions and likes back
+
+Real users' accounts and posts are never touched. The seed refuses to run if `DEMO_EMAIL` belongs to a real account.
+
+Demo account limits:
+
+- `POST /api/auth/demo` returns `503` with code `DEMO_UNAVAILABLE` until the seed has run.
+- The demo account can't change its password (`403`, code `DEMO_READ_ONLY`), so it keeps working for everyone.
+- Everything else works, including posting, liking and commenting. Re-run the seed to clean up after visitors.
+
 ## Health check
 
 ```
@@ -74,6 +106,7 @@ All paths are prefixed with `/api`. "Auth" means the request needs an `Authoriza
 | POST | `/auth/login` | — | Log in; returns `accessToken`, `refreshToken`, `user` |
 | POST | `/auth/refresh-token` | — | Exchange a refresh token for new tokens (the old one stops working) |
 | POST | `/auth/logout` | yes | Revoke the user's refresh tokens |
+| POST | `/auth/demo` | — | Log in as the shared demo account (after `npm run seed`) |
 | GET | `/users/me` | yes | Current user |
 | GET | `/users/:id` | — | A user's public profile |
 | PATCH | `/users/me` | yes | Update `name`, `bio`, `website`, `gender` |

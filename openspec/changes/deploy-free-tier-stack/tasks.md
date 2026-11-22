@@ -22,7 +22,7 @@
 
 ## 3. API storage on MongoDB Atlas
 
-- [ ] 3.1 Create a free Atlas cluster, a least-privilege database user, and the `photobooth_dev` database, with network access `0.0.0.0/0`; put `MONGODB_URI` and `MONGODB_DB` in `apps/api/.env`. Verify by connecting with `mongosh` or Atlas Data Explorer
+- [x] 3.1 Create a free Atlas cluster, a least-privilege database user, and the `photobooth_dev` database, with network access `0.0.0.0/0`; put `MONGODB_URI` and `MONGODB_DB` in `apps/api/.env`. Verify by connecting with `mongosh` or Atlas Data Explorer
 - [x] 3.2 Rewrite `config/database.js` as one cached `MongoClient` that connects at startup, exposes the same `db.users`/`db.posts`/`db.comments`/`db.notifications`/`db.pokes`/`db.tokens` shape, and creates the indexes from design D2 (including the TTL index on `tokens.expiresAt`); verify the indexes appear in Atlas after a start
 - [x] 3.3 Port the `User`, `Post`, `Comment`, `Notification`, `Poke` and `Token` models to the driver, with string `_id`s (`new ObjectId().toHexString()`), and fix `Poke.getUserPokes`; verify that signup, login, create post, like/unlike, comment add/edit/delete, poke and notifications all work through the existing frontend against `photobooth_dev`
 - [x] 3.4 Map the duplicate-email error (index violation) to 400 "Email already in use"; verify that signing up twice with the same email gets 400
@@ -55,8 +55,8 @@
 ## 6. Availability and the demo account
 
 - [ ] 6.1 Frontend: add `ServerGate` around `<App/>` (health check, wake-up message after 3 seconds, polling every 5 seconds, error with Retry after 90 seconds); verify with the API stopped (message, then the error after 90 seconds), then start the API and press Retry: the app loads
-- [ ] 6.2 API: add `isDemo`/`isSeed` flags, `POST /api/auth/demo` (logs in the `isDemo` user, behind the auth rate limit) and a 403 for password changes by the demo user; verify that `curl -X POST .../api/auth/demo` returns tokens and a password change with those tokens gets 403
-- [ ] 6.3 API: write `scripts/seed.js` plus an `npm run seed` script: upsert the demo user and two sample users from configuration, upload `apps/web/src/assets/articles/post-*.jpg` to `photobooth/<env>/seed/` with fixed public ids, upsert sample posts, likes and comments, and reset the demo content (design D7). Verify that running it twice leaves exactly one demo user and the same post count, and that a real user's post survives the reset
+- [x] 6.2 API: add `isDemo`/`isSeed` flags, `POST /api/auth/demo` (logs in the `isDemo` user, behind the auth rate limit) and a 403 for password changes by the demo user; verify that `curl -X POST .../api/auth/demo` returns tokens and a password change with those tokens gets 403
+- [ ] 6.3 API: write `scripts/seed.js` plus an `npm run seed` script: upsert the demo user and two sample users from configuration, upload free Unsplash-licensed photos from Picsum (fixed photo ids) to `photobooth/<env>/seed/` with fixed public ids, upsert sample posts, likes and comments, and reset the demo content (design D7). Verify that running it twice leaves exactly one demo user and the same post count, and that a real user's post survives the reset
 - [ ] 6.4 Frontend: add a "Try the demo" button on the login page that calls `/auth/demo`, stores the session the same way as login, and navigates to the feed (`/`, not `/edit-profile`); verify that one click lands on a populated feed
 - [ ] 6.5 Document the seed command, the demo variables and the demo-account limits in `apps/api/README.md`; verify the documented command works as written
 

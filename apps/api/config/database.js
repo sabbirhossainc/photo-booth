@@ -65,11 +65,14 @@ const wrapCollection = (name) => {
 
     /**
      * Update documents.
-     * @param {Object} options - { multi: true } updates every match; otherwise only the first
+     * @param {Object} options - { multi: true } updates every match; otherwise only the first.
+     *   { upsert: true } inserts the document when nothing matches (single update only).
      * @returns {Number} Number of matched documents
      */
     update: async (query, update, options = {}) => {
-      const result = options.multi ? await col().updateMany(query, update) : await col().updateOne(query, update);
+      const result = options.multi
+        ? await col().updateMany(query, update)
+        : await col().updateOne(query, update, { upsert: Boolean(options.upsert) });
       return result.matchedCount;
     },
 
