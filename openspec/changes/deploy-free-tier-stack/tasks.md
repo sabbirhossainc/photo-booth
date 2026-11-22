@@ -32,11 +32,11 @@
 
 ## 4. Media uploads on Cloudinary
 
-- [ ] 4.1 Create a free Cloudinary account and add `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` to `apps/api/.env`; verify the credentials with a one-off `cloudinary.api.ping()` call
-- [ ] 4.2 Add `POST /api/uploads/signature` (requires auth; `kind` is `post` or `avatar`; signs the timestamp, folder and allowed formats); verify it returns 401 without a token and a usable signature with one, by uploading a file with `curl` to Cloudinary using the returned values
+- [x] 4.1 Create a free Cloudinary account and add `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` to `apps/api/.env`; verify the credentials with a one-off `cloudinary.api.ping()` call
+- [x] 4.2 Add `POST /api/uploads/signature` (requires auth; `kind` is `post` or `avatar`; signs the timestamp, folder and allowed formats); verify it returns 401 without a token and a usable signature with one, by uploading a file with `curl` to Cloudinary using the returned values
 - [x] 4.3 Change `POST /api/posts` to accept JSON `{caption, image, imagePublicId}`, requiring an image URL in the app's Cloudinary folder (400 otherwise); verify that a foreign URL gets 400, a missing image gets 400 and a valid one gets 201
-- [ ] 4.4 Change `PATCH /api/users/me/avatar` to accept JSON `{avatar, avatarPublicId}` and delete the previous avatar from Cloudinary on a best-effort basis; verify the old asset disappears from the Cloudinary media library
-- [ ] 4.5 Add a best-effort Cloudinary delete to the post-delete cascade (a failure is logged and doesn't fail the request); verify that deleting a post removes its image from the media library, and that with an invalid API secret the post still deletes
+- [x] 4.4 Change `PATCH /api/users/me/avatar` to accept JSON `{avatar, avatarPublicId}` and delete the previous avatar from Cloudinary on a best-effort basis; verify the old asset disappears from the Cloudinary media library
+- [x] 4.5 Add a best-effort Cloudinary delete to the post-delete cascade (a failure is logged and doesn't fail the request); verify that deleting a post removes its image from the media library, and that with an invalid API secret the post still deletes
 - [x] 4.6 Remove `multer`, `middleware/upload.js`, the `/uploads` static route and the upload-directory creation; verify the API starts and `grep -r multer apps/api` finds nothing
 - [ ] 4.7 Frontend: add a small upload helper (fetch a signature, check type and 5 MB, post to Cloudinary, return `{url, publicId}`) and use it in create post; block Post when there's no image (fix the `Object.entries(null)` crash in `PostCreateHeader.jsx`), and clear `newPost.image` when the preview X is pressed. Verify that creating a post with an image shows it in the feed, a 7 MB file shows an error, and Post with no image shows an error without a request
 - [ ] 4.8 Frontend: switch `ProfileEditHeader.jsx` to the upload helper and attach the file-input listener once, not on every click; verify that changing the avatar three times in a row makes exactly three uploads and updates the sidebar avatar
@@ -56,9 +56,9 @@
 
 - [ ] 6.1 Frontend: add `ServerGate` around `<App/>` (health check, wake-up message after 3 seconds, polling every 5 seconds, error with Retry after 90 seconds); verify with the API stopped (message, then the error after 90 seconds), then start the API and press Retry: the app loads
 - [x] 6.2 API: add `isDemo`/`isSeed` flags, `POST /api/auth/demo` (logs in the `isDemo` user, behind the auth rate limit) and a 403 for password changes by the demo user; verify that `curl -X POST .../api/auth/demo` returns tokens and a password change with those tokens gets 403
-- [ ] 6.3 API: write `scripts/seed.js` plus an `npm run seed` script: upsert the demo user and two sample users from configuration, upload free Unsplash-licensed photos from Picsum (fixed photo ids) to `photobooth/<env>/seed/` with fixed public ids, upsert sample posts, likes and comments, and reset the demo content (design D7). Verify that running it twice leaves exactly one demo user and the same post count, and that a real user's post survives the reset
+- [x] 6.3 API: write `scripts/seed.js` plus an `npm run seed` script: upsert the demo user and two sample users from configuration, upload free Unsplash-licensed photos from Picsum (fixed photo ids) to `photobooth/<env>/seed/` with fixed public ids, upsert sample posts, likes and comments, and reset the demo content (design D7). Verify that running it twice leaves exactly one demo user and the same post count, and that a real user's post survives the reset
 - [ ] 6.4 Frontend: add a "Try the demo" button on the login page that calls `/auth/demo`, stores the session the same way as login, and navigates to the feed (`/`, not `/edit-profile`); verify that one click lands on a populated feed
-- [ ] 6.5 Document the seed command, the demo variables and the demo-account limits in `apps/api/README.md`; verify the documented command works as written
+- [x] 6.5 Document the seed command, the demo variables and the demo-account limits in `apps/api/README.md`; verify the documented command works as written
 
 ## 7. Provision and deploy
 
