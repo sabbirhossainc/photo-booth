@@ -102,6 +102,8 @@ if (!fs.existsSync(dataDir)) {
 
 // Export the promisified databases
 module.exports = {
+  // Health check hook. NeDB is a local file, so it is always reachable.
+  ping: async () => true,
   users: promisifyDb(db.users),
   posts: promisifyDb(db.posts),
   comments: promisifyDb(db.comments),

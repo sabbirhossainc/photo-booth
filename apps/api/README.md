@@ -1,48 +1,106 @@
-# Photo Booth Backend API
+# Photo Booth API
 
-This is a complete backend API for an Photo Boothlication designed for students learning ReactJS. It provides all the necessary endpoints for frontend development without requiring students to write backend code.
+Express REST API for Photo Booth: JWT auth, users, posts, likes, comments and notifications.
 
-## Features
+## Running locally
 
-- Authentication with JWT
-- User profile management
-- Post creation, viewing, editing, and deletion
-- Social interactions (likes, comments, pokes)
-- Notifications system
-- File uploads for avatars and post images
-
-## Tech Stack
-
-- Node.js
-- Express.js
-- NeDB (NoSQL database)
-- JWT for authentication
-- bcrypt for password hashing
-- multer for file uploads
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js (latest LTS version)
-- npm or yarn
-
-### Installation
-
-1. Clone the repository
-2. Install dependencies:
+From the repo root:
 
 ```bash
 npm install
+cp apps/api/.env.example apps/api/.env   # then fill in the values (see below)
+npm run dev:api                          # http://localhost:3000
 ```
 
-3. Start the server:
+## Configuration
 
-```bash
-npm run dev
+All settings come from environment variables. Locally they're read from `apps/api/.env`; in production they're set
+on the host. [`.env.example`](.env.example) lists every variable.
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `NODE_ENV` | — | `production` on the deployed host. Turns on the production-only checks below |
+| `PORT` | — | Port to listen on (default `3000`; Render sets it automatically) |
+| `JWT_SECRET` | always | Secret for signing access tokens. Generate with `openssl rand -hex 32` |
+| `REFRESH_TOKEN_SECRET` | always | Secret for signing refresh tokens. Use a different random value |
+| `JWT_EXPIRES_IN` | — | Access token lifetime, e.g. `15m` |
+| `REFRESH_TOKEN_EXPIRES_IN` | — | Refresh token lifetime, e.g. `7d` |
+| `MONGODB_URI` | production | MongoDB Atlas connection string |
+| `MONGODB_DB` | — | Database name (default `photobooth` in production, `photobooth_dev` locally) |
+| `CLOUDINARY_CLOUD_NAME` | production | Cloudinary account for image storage |
+| `CLOUDINARY_API_KEY` | production | Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | production | Cloudinary API secret (used to sign uploads; never sent to the browser) |
+| `CORS_ORIGINS` | production | Comma-separated browser origins allowed to call the API, e.g. `https://your-site.netlify.app` |
+| `DEMO_EMAIL` | — | Demo account email, used by the seed script and demo login |
+| `DEMO_PASSWORD` | — | Demo account password |
+
+If a required variable is missing, the API prints the missing names and exits instead of starting. There are no
+built-in fallback secrets.
+
+## Security behaviour
+
+- **Security headers** on every response (via `helmet`): `X-Content-Type-Options: nosniff`,
+  `X-Frame-Options: DENY`, `Strict-Transport-Security`, and others.
+- **CORS:** browsers may call the API only from `CORS_ORIGINS`. Outside production, `http://localhost:5173` is always
+  allowed. Requests with no `Origin` header (curl, uptime pings) aren't affected.
+- **Rate limits per client IP**, over a 15-minute window:
+  - 300 requests to the whole API
+  - 20 requests to `/api/auth/login`, `/signup`, `/refresh-token` and `/demo`
+  - Over-limit requests get `429` with code `RATE_LIMITED`. `/api/health` is never rate limited.
+- **Body size:** JSON and form bodies are limited to 100 KB. Larger ones get `413`.
+- **Errors** return only `{ "message": "...", "code": "..." }`. Stack traces and database details stay in the
+  server log.
+- **Password reset:** `/api/auth/forgot-password` and `/api/auth/reset-password` return `501` in production, because
+  there's no email channel to deliver reset tokens yet. Reset tokens are never logged.
+
+## Health check
+
+```
+GET /api/health
 ```
 
-The server will start on port 3000 by default. You can't change this by setting the PORT environment variable.
+- `200 {"status":"ok"}`: the API is up and can reach its database.
+- `503 {"status":"unavailable"}`: the API is up but the database is unreachable.
 
-### API Documentation
-The latest API Documentation can be found in [Photo Booth API Documentation](https://documenter.getpostman.com/view/9649334/2sB2x5FsPY#c224037c-0ace-4622-83bc-5b2d968f6244)
+It needs no authentication and isn't rate limited. The scheduled keep-alive ping calls this endpoint.
+
+## Endpoints
+
+All paths are prefixed with `/api`. "Auth" means the request needs an `Authorization: Bearer <accessToken>` header.
+
+| Method | Path | Auth | Description |
+|---|---|---|---|
+| POST | `/auth/signup` | — | Create an account; returns tokens and the user |
+| POST | `/auth/login` | — | Log in; returns `accessToken`, `refreshToken`, `user` |
+| POST | `/auth/refresh-token` | — | Exchange a refresh token for new tokens (the old one stops working) |
+| POST | `/auth/logout` | yes | Revoke the user's refresh tokens |
+| GET | `/users/me` | yes | Current user |
+| GET | `/users/:id` | — | A user's public profile |
+| PATCH | `/users/me` | yes | Update `name`, `bio`, `website`, `gender` |
+| PATCH | `/users/me/avatar` | yes | Change avatar |
+| PATCH | `/users/me/password` | yes | Change password (`currentPassword`, `newPassword`) |
+| POST | `/users/:id/poke` | yes | Poke another user |
+| GET | `/posts?page=&limit=` | — | Feed, newest first |
+| GET | `/posts/:id` | — | One post with likes and comments |
+| GET | `/posts/user/:userId` | — | A user's posts |
+| POST | `/posts` | yes | Create a post |
+| PATCH | `/posts/:id` | yes | Edit your post's caption |
+| DELETE | `/posts/:id` | yes | Delete your post |
+| POST | `/posts/:id/like` | yes | Like or unlike |
+| POST | `/posts/:id/comment` | yes | Add a comment (`text`) |
+| PATCH | `/posts/comment/:commentId` | yes | Edit your comment |
+| DELETE | `/posts/comment/:commentId` | yes | Delete your comment |
+| GET | `/notifications` | yes | Your notifications, newest first |
+| PATCH | `/notifications/:id/read` | yes | Mark as read |
+| PATCH | `/notifications/:id/unread` | yes | Mark as unread |
+
+### Auth error codes
+
+`401` responses carry a `code` so clients can react correctly:
+
+| Code | Meaning |
+|---|---|
+| `NO_TOKEN` | No bearer token was sent |
+| `TOKEN_EXPIRED` | The access token expired: refresh and retry |
+| `INVALID_TOKEN` | The token is malformed or signed with another secret |
+| `USER_NOT_FOUND` | The token's user no longer exists |

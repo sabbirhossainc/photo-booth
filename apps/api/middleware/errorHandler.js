@@ -1,17 +1,24 @@
 /**
- * Global error handling middleware
+ * Global error handling middleware.
+ * Responses only ever contain a short message and, where relevant, a code;
+ * stack traces and database details stay in the server log.
  */
+// eslint-disable-next-line no-unused-vars
 const errorHandler = (err, req, res, next) => {
   console.error("Error:", err);
 
-  // Check if the error is a validation error
-  if (err.name === "ValidationError") {
-    return res.status(400).json({ message: err.message });
+  // Request body over the size limit (express.json / urlencoded)
+  if (err.type === "entity.too.large" || err.code === "LIMIT_FILE_SIZE") {
+    return res.status(413).json({ message: "Request body is too large", code: "PAYLOAD_TOO_LARGE" });
   }
 
-  // Check if the error is a duplicate key error
-  if (err.name === "MongoError" && err.code === 11000) {
-    return res.status(400).json({ message: "Duplicate key error" });
+  // Malformed JSON body
+  if (err.type === "entity.parse.failed") {
+    return res.status(400).json({ message: "Malformed request body", code: "BAD_REQUEST" });
+  }
+
+  if (err.name === "ValidationError") {
+    return res.status(400).json({ message: err.message });
   }
 
   // Default error message

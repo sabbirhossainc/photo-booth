@@ -107,18 +107,16 @@ const forgotPassword = async (req, res) => {
     const user = await User.findByEmail(email);
 
     // Always return the same response even if user doesn't exist (for security)
+    const message = "If that account exists, a reset token has been created";
     if (!user) {
-      return res.json({ message: "Check the Server Console for Reset Token" });
+      return res.json({ message });
     }
 
-    // Generate reset token
-    const token = await Token.createPasswordResetToken(user._id);
+    // Generate reset token. It is stored in the database only and never
+    // logged; delivering it needs an email channel (not built yet).
+    await Token.createPasswordResetToken(user._id);
 
-    // In a real app, we would send an email with the reset link
-    // For this demo, we'll just return the token
-    console.log(`Reset token for ${email}: ${token}`);
-
-    res.json({ message: "Check the Server Console for Reset Token" });
+    res.json({ message });
   } catch (error) {
     console.error("Forgot password error:", error);
     res.status(500).json({ message: "Server error" });

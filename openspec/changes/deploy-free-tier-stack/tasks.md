@@ -12,13 +12,13 @@
 
 ## 2. API config, security and health
 
-- [ ] 2.1 Add a config module that loads `dotenv`, reads every variable listed in design D8, and exits naming any required variable that's missing when `NODE_ENV=production`; remove the fallback secrets from `config/jwt.js`. Verify that `NODE_ENV=production node index.js` without `JWT_SECRET` exits with a clear message
-- [ ] 2.2 Add `apps/api/.env.example` documenting every variable, without values; verify that every `process.env.X` read in `apps/api` appears in it (`grep -r "process.env" apps/api --include=*.js`)
-- [ ] 2.3 Wire up `trust proxy`, `helmet`, the CORS allowlist from `CORS_ORIGINS` (plus `localhost:5173` outside production) and `express.json({ limit: "100kb" })` in the order given in design D6; verify with `curl -i -H "Origin: https://evil.example" .../api/posts` (no `Access-Control-Allow-Origin`) and that the security headers appear on every response
-- [ ] 2.4 Add the global rate limiter (300 per 15 minutes) and the auth limiter (20 per 15 minutes on login, signup, refresh-token and demo), mounted after `/api/health`; verify that the 21st rapid login attempt gets 429, and that 50 rapid `/api/health` calls all get 200
+- [x] 2.1 Add a config module that loads `dotenv`, reads every variable listed in design D8, and exits naming any required variable that's missing when `NODE_ENV=production`; remove the fallback secrets from `config/jwt.js`. Verify that `NODE_ENV=production node index.js` without `JWT_SECRET` exits with a clear message
+- [x] 2.2 Add `apps/api/.env.example` documenting every variable, without values; verify that every `process.env.X` read in `apps/api` appears in it (`grep -r "process.env" apps/api --include=*.js`)
+- [x] 2.3 Wire up `trust proxy`, `helmet`, the CORS allowlist from `CORS_ORIGINS` (plus `localhost:5173` outside production) and `express.json({ limit: "100kb" })` in the order given in design D6; verify with `curl -i -H "Origin: https://evil.example" .../api/posts` (no `Access-Control-Allow-Origin`) and that the security headers appear on every response
+- [x] 2.4 Add the global rate limiter (300 per 15 minutes) and the auth limiter (20 per 15 minutes on login, signup, refresh-token and demo), mounted after `/api/health`; verify that the 21st rapid login attempt gets 429, and that 50 rapid `/api/health` calls all get 200
 - [ ] 2.5 Add `GET /api/health` (database ping: 200 `{status:"ok"}`, or 503 `{status:"unavailable"}` with no details); verify both cases by pointing `MONGODB_URI` at an unreachable host for the 503
-- [ ] 2.6 Make forgot-password and reset-password return 501 in production, remove the console logging of reset tokens, and update the error handler (413 for oversized bodies, `{message, code?}` only); verify that a 200 KB JSON body gets 413 and that forgot-password gets 501 with `NODE_ENV=production`
-- [ ] 2.7 Update `apps/api/README.md` with the environment variables, security behaviour and health endpoint; verify that it matches `.env.example`
+- [x] 2.6 Make forgot-password and reset-password return 501 in production, remove the console logging of reset tokens, and update the error handler (413 for oversized bodies, `{message, code?}` only); verify that a 200 KB JSON body gets 413 and that forgot-password gets 501 with `NODE_ENV=production`
+- [x] 2.7 Update `apps/api/README.md` with the environment variables, security behaviour and health endpoint; verify that it matches `.env.example`
 
 ## 3. API storage on MongoDB Atlas
 
