@@ -2,7 +2,6 @@ const express = require("express");
 const userController = require("../controllers/userController");
 const auth = require("../middleware/auth");
 const catchAsync = require("../libs/catch-async");
-const { uploadAvatar } = require("../middleware/upload");
 const router = express.Router();
 
 // Get current user profile
@@ -15,7 +14,7 @@ router.get("/:id", catchAsync(userController.getUserById));
 router.patch("/me", auth, catchAsync(userController.updateMe));
 
 // Update user avatar
-router.patch("/me/avatar", auth, uploadAvatar, catchAsync(userController.updateAvatar));
+router.patch("/me/avatar", auth, catchAsync(userController.updateAvatar));
 
 // Change password
 router.patch("/me/password", auth, catchAsync(userController.changePassword));

@@ -1,5 +1,5 @@
 const db = require("../config/database");
-const { v4: uuidv4 } = require("uuid");
+const { randomUUID } = require("crypto");
 
 /**
  * Token model for handling password reset tokens and refresh tokens
@@ -11,7 +11,7 @@ class Token {
    * @returns {String} Token
    */
   static async createPasswordResetToken(userId) {
-    const token = uuidv4();
+    const token = randomUUID();
     const expiresAt = new Date();
     expiresAt.setHours(expiresAt.getHours() + 1); // Token expires in 1 hour
 

@@ -80,13 +80,14 @@ class User {
   /**
    * Update user avatar
    * @param {String} id - User ID
-   * @param {String} avatarPath - Path to avatar
+   * @param {String} avatarUrl - Cloudinary image URL
+   * @param {String} avatarPublicId - Cloudinary public id
    * @returns {Number} Number of updated records
    */
-  static async updateAvatar(id, avatarPath) {
+  static async updateAvatar(id, avatarUrl, avatarPublicId) {
     return await db.users.update(
       { _id: id },
-      { $set: { avatar: avatarPath } }
+      { $set: { avatar: avatarUrl, avatarPublicId } }
     );
   }
   

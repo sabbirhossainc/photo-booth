@@ -2,7 +2,7 @@ const Post = require("../models/Post");
 const Comment = require("../models/Comment");
 const Notification = require("../models/Notification");
 const User = require("../models/User");
-const fs = require("fs");
+const media = require("../config/media");
 
 /**
  * Helper function to populate post with likes and comments user data
@@ -56,18 +56,19 @@ const populatePostData = async (post) => {
  */
 const createPost = async (req, res) => {
   try {
-    const { caption } = req.body;
-    let image = null;
+    const { caption, image, imagePublicId } = req.body || {};
 
-    if (req.file) {
-      image = req.file.path;
+    // The image must already be uploaded to this app's Cloudinary folder
+    if (!media.isOwnImage(image, imagePublicId, "post")) {
+      return res.status(400).json({ message: "A valid uploaded image is required" });
     }
 
     // Create post
     const post = await Post.create({
       userId: req.user._id,
-      caption,
+      caption: typeof caption === "string" ? caption : "",
       image,
+      imagePublicId,
     });
 
     res.status(201).json(post);
@@ -154,13 +155,7 @@ const getPostById = async (req, res) => {
 const updatePost = async (req, res) => {
   try {
     const { id } = req.params;
-    const { caption } = req.body;
-    let image = undefined;
-
-    // If a new image is uploaded, set image path
-    if (req.file) {
-      image = req.file.path;
-    }
+    const { caption } = req.body || {};
 
     // Find post
     const post = await Post.findById(id);
@@ -174,19 +169,9 @@ const updatePost = async (req, res) => {
       return res.status(403).json({ message: "Not authorized to update this post" });
     }
 
-    // Prepare update object
+    // Only the caption can be edited
     const updateObj = {};
-    if (caption !== undefined) updateObj.caption = caption;
-    if (image !== undefined) updateObj.image = image;
-
-    // If a new image is being uploaded and the post already has an image, remove the old image
-    if (image && post.image) {
-      fs.unlink(post.image, (err) => {
-        if (err) {
-          console.error("Error deleting old image:", err);
-        }
-      });
-    }
+    if (typeof caption === "string") updateObj.caption = caption;
 
     // Update post
     await Post.update(id, req.user._id, updateObj);
@@ -228,6 +213,9 @@ const deletePost = async (req, res) => {
     await Comment.deleteByPost(id);
     await Notification.deleteByPost(id);
     await Post.delete(id, req.user._id);
+
+    // Remove the image from Cloudinary (best effort; never fails the request)
+    await media.removeImage(post.imagePublicId);
 
     res.json({ message: "Post deleted" });
   } catch (error) {

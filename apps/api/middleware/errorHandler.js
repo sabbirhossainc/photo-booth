@@ -7,7 +7,7 @@ const errorHandler = (err, req, res, next) => {
   console.error("Error:", err);
 
   // Request body over the size limit (express.json / urlencoded)
-  if (err.type === "entity.too.large" || err.code === "LIMIT_FILE_SIZE") {
+  if (err.type === "entity.too.large") {
     return res.status(413).json({ message: "Request body is too large", code: "PAYLOAD_TOO_LARGE" });
   }
 

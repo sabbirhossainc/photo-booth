@@ -14,6 +14,7 @@ class Post {
       userId: postData.userId,
       caption: postData.caption,
       image: postData.image,
+      imagePublicId: postData.imagePublicId,
       likes: [],
       createdAt: new Date(),
       updatedAt: new Date(),

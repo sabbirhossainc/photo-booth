@@ -1,13 +1,12 @@
 const express = require("express");
 const postController = require("../controllers/postController");
 const auth = require("../middleware/auth");
-const { uploadPostImage } = require("../middleware/upload");
 const router = express.Router();
 
 const catchAsync = require("../libs/catch-async");
 
 // Create a new post
-router.post("/", auth, uploadPostImage, catchAsync(postController.createPost));
+router.post("/", auth, catchAsync(postController.createPost));
 
 // Get all posts
 router.get("/", catchAsync(postController.getPosts));
@@ -16,7 +15,7 @@ router.get("/", catchAsync(postController.getPosts));
 router.get("/:id", catchAsync(postController.getPostById));
 
 // Update a post
-router.patch("/:id", auth, uploadPostImage, catchAsync(postController.updatePost));
+router.patch("/:id", auth, catchAsync(postController.updatePost));
 
 // Delete a post
 router.delete("/:id", auth, catchAsync(postController.deletePost));

@@ -4,8 +4,6 @@ const config = require("./config/env");
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
-const path = require("path");
-const fs = require("fs");
 const rateLimit = require("express-rate-limit");
 const db = require("./config/database");
 const { errorHandler } = require("./middleware/errorHandler");
@@ -15,18 +13,13 @@ const authRoutes = require("./routes/auth");
 const userRoutes = require("./routes/users");
 const postRoutes = require("./routes/posts");
 const notificationRoutes = require("./routes/notifications");
+const uploadRoutes = require("./routes/uploads");
 
 const app = express();
 
 // Render (and most hosts) sit behind one reverse proxy; trust it so rate
 // limits and logs see the real client IP.
 app.set("trust proxy", 1);
-
-// Create uploads directory if it doesn't exist
-const uploadsDir = path.join(__dirname, "uploads");
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir);
-}
 
 // Security headers. The API is called cross-origin by the web app, so its
 // resources must be loadable cross-origin; framing is always denied.
@@ -74,14 +67,12 @@ app.use(
   rateLimit({ ...limiterOptions, limit: 20 })
 );
 
-// Serve static files from the uploads directory
-app.use("/uploads", express.static(uploadsDir));
-
 // Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/posts", postRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/uploads", uploadRoutes);
 
 // Basic route
 app.get("/", (req, res) => {

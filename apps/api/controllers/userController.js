@@ -1,6 +1,7 @@
 const User = require("../models/User");
 const Poke = require("../models/Poke");
 const Notification = require("../models/Notification");
+const media = require("../config/media");
 
 /**
  * Get current user profile
@@ -65,14 +66,22 @@ const updateMe = async (req, res) => {
  */
 const updateAvatar = async (req, res) => {
   try {
-    if (!req.file) {
-      return res.status(400).json({ message: "No file uploaded" });
+    const { avatar, avatarPublicId } = req.body || {};
+
+    // The image must already be uploaded to this app's Cloudinary folder
+    if (!media.isOwnImage(avatar, avatarPublicId, "avatar")) {
+      return res.status(400).json({ message: "A valid uploaded image is required" });
     }
 
-    const avatarPath = req.file.path;
+    const previousPublicId = req.user.avatarPublicId;
 
     // Update user avatar
-    await User.updateAvatar(req.user._id, avatarPath);
+    await User.updateAvatar(req.user._id, avatar, avatarPublicId);
+
+    // Remove the replaced avatar from Cloudinary (best effort)
+    if (previousPublicId && previousPublicId !== avatarPublicId) {
+      await media.removeImage(previousPublicId);
+    }
 
     // Get updated user data
     const updatedUser = await User.findById(req.user._id);
