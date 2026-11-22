@@ -1,5 +1,6 @@
 const db = require("../config/database");
 const { randomUUID } = require("crypto");
+const jwt = require("jsonwebtoken");
 
 /**
  * Token model for handling password reset tokens and refresh tokens
@@ -33,8 +34,13 @@ class Token {
    * @returns {Object} Token document
    */
   static async storeRefreshToken(userId, refreshToken) {
-    const expiresAt = new Date();
-    expiresAt.setMinutes(expiresAt.getMinutes() + 20); // Token expires in 20 minutes
+    // Expire the record at the same moment as the token itself (its exp
+    // claim), so the configured lifetime is the only source of truth.
+    const { exp } = jwt.decode(refreshToken) || {};
+    if (!exp) {
+      throw new Error("Refresh token has no expiry");
+    }
+    const expiresAt = new Date(exp * 1000);
 
     const tokenDoc = {
       userId,

@@ -1,17 +1,23 @@
 import { useNavigate } from "react-router-dom";
-import { useAuth, usePost } from "../../hooks/index";
-import { LOGIN_ROUTE } from "../../consts";
-import { actions } from "../../actions";
+import { useAuth } from "../../hooks/index";
+import { LOGIN_ROUTE, LOGOUT_ENDPOINT } from "../../consts";
+import { api } from "../../api";
 
 const Logout = () => {
   const navigate = useNavigate();
-  const { setAuth } = useAuth();
-  const { dispatch } = usePost();
+  const { auth, setAuth } = useAuth();
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    // Revoke the refresh token on the server. Best effort: if the API is
+    // unreachable, still log out locally.
+    try {
+      await api.post(LOGOUT_ENDPOINT, { refreshToken: auth?.refreshToken }, { timeout: 5000 });
+    } catch (error) {
+      console.warn("Logout request failed; clearing the local session anyway.", error?.message);
+    }
+
     localStorage.removeItem("auth:cred");
-    setAuth({});
-    dispatch({ type: actions.post.POST_INIT });
+    setAuth({}); // PostProvider resets post state when the session ends
     navigate(LOGIN_ROUTE);
   };
 
@@ -23,7 +29,6 @@ const Logout = () => {
 };
 
 export default Logout;
-
 const LogoutIcon = () => {
   return (
     <svg

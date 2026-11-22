@@ -45,10 +45,10 @@
 
 ## 5. Auth session fixes
 
-- [ ] 5.1 API: read `JWT_EXPIRES_IN` (default `15m`) and `REFRESH_TOKEN_EXPIRES_IN` (default `7d`), and set `Token.storeRefreshToken`'s `expiresAt` from the token's `exp` claim; verify that after login the stored token record's `expiresAt` is about 7 days out
-- [ ] 5.2 Frontend: replace the per-component interceptor setup in `useAxios.js` with one interceptor installation (design D4), keeping `useAxios()` returning `{ api }`; verify that logging the interceptor count shows one request and one response interceptor while the feed with 10 posts is open
-- [ ] 5.3 Frontend: refresh only on 401 with `TOKEN_EXPIRED`, using a shared refresh promise, and retry through `api`; verify by setting `JWT_EXPIRES_IN=10s` locally, waiting, then opening a page that fires several requests: the network tab shows exactly one `/auth/refresh-token` call and all requests succeed
-- [ ] 5.4 Frontend: on refresh failure, remove only `auth:cred`, reset auth and post state, and navigate to `/login`; verify with `REFRESH_TOKEN_EXPIRES_IN=30s`: after it expires, the next action lands on the login page and other localStorage keys survive
+- [x] 5.1 API: read `JWT_EXPIRES_IN` (default `15m`) and `REFRESH_TOKEN_EXPIRES_IN` (default `7d`), and set `Token.storeRefreshToken`'s `expiresAt` from the token's `exp` claim; verify that after login the stored token record's `expiresAt` is about 7 days out
+- [x] 5.2 Frontend: replace the per-component interceptor setup in `useAxios.js` with one interceptor installation (design D4), keeping `useAxios()` returning `{ api }`; verify that logging the interceptor count shows one request and one response interceptor while the feed with 10 posts is open
+- [x] 5.3 Frontend: refresh only on 401 with `TOKEN_EXPIRED`, using a shared refresh promise, and retry through `api`; verify by setting `JWT_EXPIRES_IN=10s` locally, waiting, then opening a page that fires several requests: the network tab shows exactly one `/auth/refresh-token` call and all requests succeed
+- [x] 5.4 Frontend: on refresh failure, remove only `auth:cred`, reset auth and post state, and navigate to `/login`; verify with `REFRESH_TOKEN_EXPIRES_IN=30s`: after it expires, the next action lands on the login page and other localStorage keys survive
 - [ ] 5.5 Frontend: make `Logout.jsx` call `POST /auth/logout` with the refresh token on a best-effort basis, then clear the local session; verify that the old refresh token is rejected (401) by `/auth/refresh-token` after logout, and that logout still works with the API stopped
 - [ ] 5.6 Frontend: stop sending empty comments (trim and ignore) and clear the comment input after sending, in both `AddComment.jsx` and `PostDetailsAddComment.jsx`; verify that pressing Enter on an empty input sends no request and the input empties after a successful comment
 

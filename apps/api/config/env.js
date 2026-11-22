@@ -43,8 +43,8 @@ const config = {
   jwt: {
     accessSecret: process.env.JWT_SECRET,
     refreshSecret: process.env.REFRESH_TOKEN_SECRET,
-    accessExpiresIn: process.env.JWT_EXPIRES_IN || "2m",
-    refreshExpiresIn: process.env.REFRESH_TOKEN_EXPIRES_IN || "20m",
+    accessExpiresIn: process.env.JWT_EXPIRES_IN || "15m",
+    refreshExpiresIn: process.env.REFRESH_TOKEN_EXPIRES_IN || "7d",
   },
 
   mongo: {

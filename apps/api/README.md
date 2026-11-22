@@ -131,6 +131,21 @@ Rules:
   a failure is logged and never fails the request.
 - **Editing:** `PATCH /posts/:id` only edits the caption. A post's image can't be changed.
 
+### Sessions and token refresh
+
+- **Lifetimes:** login and signup return an access token (default 15 minutes, `JWT_EXPIRES_IN`) and a refresh token
+  (default 7 days, `REFRESH_TOKEN_EXPIRES_IN`). The stored refresh-token record expires at the same moment as the
+  token, and Mongo deletes expired records automatically.
+- **Refreshing:** when a request fails with `401` and code `TOKEN_EXPIRED`, call `POST /auth/refresh-token` with
+  `{ refreshToken }`. The response contains a **new** access and refresh token; the old refresh token stops working.
+  Refresh only for `TOKEN_EXPIRED`. Other errors, such as a `400` validation error, are not about the session.
+- **Concurrent requests:** if several requests expire together, send one refresh and retry them all with its result.
+  Two refreshes with the same token race, and the second fails.
+- **Logout:** `POST /auth/logout` deletes every refresh token for the user, so a refresh token from before logout
+  gets `401`.
+
+The web app implements this in `apps/web/src/api/authInterceptors.js`.
+
 ### Auth error codes
 
 `401` responses carry a `code` so clients can react correctly:

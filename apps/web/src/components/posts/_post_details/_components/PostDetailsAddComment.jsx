@@ -13,15 +13,13 @@ const PostDetailsAddComment = ({ _id }) => {
 
   const postComment = async (event) => {
     event.stopPropagation();
+    if (event.key !== "Enter") return;
 
-    const comment = {
-      text,
-    };
+    // Ignore empty or whitespace-only comments; nothing is sent
+    const trimmed = text.trim();
+    if (!trimmed) return;
 
-    if (event.keyCode === 13) {
-      await handleComment(comment, api, dispatch, _id);
-    }
-
+    await handleComment({ text: trimmed }, api, dispatch, _id);
     setText("");
   };
 
@@ -38,6 +36,7 @@ const PostDetailsAddComment = ({ _id }) => {
         <input
           type="text"
           placeholder="Add a comment..."
+          value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => postComment(e)}
           className="text-sm w-full outline-none"
