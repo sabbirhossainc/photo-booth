@@ -25,7 +25,7 @@ on the host. [`.env.example`](.env.example) lists every variable.
 | `REFRESH_TOKEN_SECRET` | always | Secret for signing refresh tokens. Use a different random value |
 | `JWT_EXPIRES_IN` | — | Access token lifetime, e.g. `15m` |
 | `REFRESH_TOKEN_EXPIRES_IN` | — | Refresh token lifetime, e.g. `7d` |
-| `MONGODB_URI` | production | MongoDB Atlas connection string |
+| `MONGODB_URI` | always | MongoDB Atlas connection string |
 | `MONGODB_DB` | — | Database name (default `photobooth` in production, `photobooth_dev` locally) |
 | `CLOUDINARY_CLOUD_NAME` | production | Cloudinary account for image storage |
 | `CLOUDINARY_API_KEY` | production | Cloudinary API key |

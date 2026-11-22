@@ -3,7 +3,6 @@
  * Responses only ever contain a short message and, where relevant, a code;
  * stack traces and database details stay in the server log.
  */
-// eslint-disable-next-line no-unused-vars
 const errorHandler = (err, req, res, next) => {
   console.error("Error:", err);
 

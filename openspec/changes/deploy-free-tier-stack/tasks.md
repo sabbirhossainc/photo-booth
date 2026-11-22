@@ -16,19 +16,19 @@
 - [x] 2.2 Add `apps/api/.env.example` documenting every variable, without values; verify that every `process.env.X` read in `apps/api` appears in it (`grep -r "process.env" apps/api --include=*.js`)
 - [x] 2.3 Wire up `trust proxy`, `helmet`, the CORS allowlist from `CORS_ORIGINS` (plus `localhost:5173` outside production) and `express.json({ limit: "100kb" })` in the order given in design D6; verify with `curl -i -H "Origin: https://evil.example" .../api/posts` (no `Access-Control-Allow-Origin`) and that the security headers appear on every response
 - [x] 2.4 Add the global rate limiter (300 per 15 minutes) and the auth limiter (20 per 15 minutes on login, signup, refresh-token and demo), mounted after `/api/health`; verify that the 21st rapid login attempt gets 429, and that 50 rapid `/api/health` calls all get 200
-- [ ] 2.5 Add `GET /api/health` (database ping: 200 `{status:"ok"}`, or 503 `{status:"unavailable"}` with no details); verify both cases by pointing `MONGODB_URI` at an unreachable host for the 503
+- [x] 2.5 Add `GET /api/health` (database ping: 200 `{status:"ok"}`, or 503 `{status:"unavailable"}` with no details); verify both cases by pointing `MONGODB_URI` at an unreachable host for the 503
 - [x] 2.6 Make forgot-password and reset-password return 501 in production, remove the console logging of reset tokens, and update the error handler (413 for oversized bodies, `{message, code?}` only); verify that a 200 KB JSON body gets 413 and that forgot-password gets 501 with `NODE_ENV=production`
 - [x] 2.7 Update `apps/api/README.md` with the environment variables, security behaviour and health endpoint; verify that it matches `.env.example`
 
 ## 3. API storage on MongoDB Atlas
 
 - [ ] 3.1 Create a free Atlas cluster, a least-privilege database user, and the `photobooth_dev` database, with network access `0.0.0.0/0`; put `MONGODB_URI` and `MONGODB_DB` in `apps/api/.env`. Verify by connecting with `mongosh` or Atlas Data Explorer
-- [ ] 3.2 Rewrite `config/database.js` as one cached `MongoClient` that connects at startup, exposes the same `db.users`/`db.posts`/`db.comments`/`db.notifications`/`db.pokes`/`db.tokens` shape, and creates the indexes from design D2 (including the TTL index on `tokens.expiresAt`); verify the indexes appear in Atlas after a start
-- [ ] 3.3 Port the `User`, `Post`, `Comment`, `Notification`, `Poke` and `Token` models to the driver, with string `_id`s (`new ObjectId().toHexString()`), and fix `Poke.getUserPokes`; verify that signup, login, create post, like/unlike, comment add/edit/delete, poke and notifications all work through the existing frontend against `photobooth_dev`
-- [ ] 3.4 Map the duplicate-email error (index violation) to 400 "Email already in use"; verify that signing up twice with the same email gets 400
-- [ ] 3.5 Implement the post-delete cascade (comments, then notifications by `postId`, then the post); verify that after deleting a liked and commented post, its notifications are gone from the owner's notification page and the comments collection has none for that `postId`
-- [ ] 3.6 Make `getPostById` (and other user lookups) tolerate a deleted author instead of crashing; verify that a post whose author record was removed returns 200 with the fallback user
-- [ ] 3.7 Remove the `nedb` dependency and the `data/` creation code, and update or remove `scripts/clean*.js` and `CLEANUP_GUIDE.md` for Mongo; verify `grep -r nedb apps/api` finds nothing outside the lockfile history
+- [x] 3.2 Rewrite `config/database.js` as one cached `MongoClient` that connects at startup, exposes the same `db.users`/`db.posts`/`db.comments`/`db.notifications`/`db.pokes`/`db.tokens` shape, and creates the indexes from design D2 (including the TTL index on `tokens.expiresAt`); verify the indexes appear in Atlas after a start
+- [x] 3.3 Port the `User`, `Post`, `Comment`, `Notification`, `Poke` and `Token` models to the driver, with string `_id`s (`new ObjectId().toHexString()`), and fix `Poke.getUserPokes`; verify that signup, login, create post, like/unlike, comment add/edit/delete, poke and notifications all work through the existing frontend against `photobooth_dev`
+- [x] 3.4 Map the duplicate-email error (index violation) to 400 "Email already in use"; verify that signing up twice with the same email gets 400
+- [x] 3.5 Implement the post-delete cascade (comments, then notifications by `postId`, then the post); verify that after deleting a liked and commented post, its notifications are gone from the owner's notification page and the comments collection has none for that `postId`
+- [x] 3.6 Make `getPostById` (and other user lookups) tolerate a deleted author instead of crashing; verify that a post whose author record was removed returns 200 with the fallback user
+- [x] 3.7 Remove the `nedb` dependency and the `data/` creation code, and update or remove `scripts/clean*.js` and `CLEANUP_GUIDE.md` for Mongo; verify `grep -r nedb apps/api` finds nothing outside the lockfile history
 
 ## 4. Media uploads on Cloudinary
 

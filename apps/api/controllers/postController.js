@@ -129,9 +129,9 @@ const getPostById = async (req, res) => {
       return res.status(404).json({ message: "Post not found" });
     }
 
-    // Get user data
+    // Get user data (the author may have been deleted)
     const user = await User.findById(post.userId);
-    const { password, ...userWithoutPassword } = user;
+    const { password, ...userWithoutPassword } = user || { name: "Unknown", avatar: null };
 
     // Populate likes and comments
     const populatedPost = await populatePostData(post);
@@ -222,7 +222,11 @@ const deletePost = async (req, res) => {
       return res.status(403).json({ message: "Not authorized to delete this post" });
     }
 
-    // Delete post
+    // Delete related records first, then the post. If this is interrupted,
+    // the leftovers point at a post that still exists, so nothing breaks and
+    // deleting again is safe.
+    await Comment.deleteByPost(id);
+    await Notification.deleteByPost(id);
     await Post.delete(id, req.user._id);
 
     res.json({ message: "Post deleted" });

@@ -25,7 +25,7 @@ class Poke {
    * @returns {Array} Pokes
    */
   static async getUserPokes(userId) {
-    return await db.pokes.find({ toUserId: userId }).sort({ createdAt: -1 });
+    return await db.pokes.find({ toUserId: userId }, { sort: { createdAt: -1 } });
   }
 }
 

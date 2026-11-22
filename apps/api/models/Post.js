@@ -87,7 +87,8 @@ class Post {
       return { liked: false };
     } else {
       // Add like
-      await db.posts.update({ _id: id }, { $push: { likes: userId }, $set: { updatedAt: new Date() } });
+      // $addToSet keeps a double-click from liking twice
+      await db.posts.update({ _id: id }, { $addToSet: { likes: userId }, $set: { updatedAt: new Date() } });
       return { liked: true };
     }
   }
@@ -98,7 +99,7 @@ class Post {
    * @returns {Array} User's posts
    */
   static async getUserPosts(userId) {
-    return await db.posts.find({ userId });
+    return await db.posts.find({ userId }, { sort: { createdAt: -1 } });
   }
 }
 

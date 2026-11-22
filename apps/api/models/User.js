@@ -22,15 +22,24 @@ class User {
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(userData.password, salt);
     
-    // Create user
-    const user = await db.users.insert({
-      name: userData.name,
-      email: userData.email,
-      password: hashedPassword,
-      avatar: null,
-      bio: '',
-      createdAt: new Date()
-    });
+    // Create user. The unique email index also catches a signup that races
+    // past the check above.
+    let user;
+    try {
+      user = await db.users.insert({
+        name: userData.name,
+        email: userData.email,
+        password: hashedPassword,
+        avatar: null,
+        bio: '',
+        createdAt: new Date()
+      });
+    } catch (error) {
+      if (error.code === 11000) {
+        throw new Error('Email already in use');
+      }
+      throw error;
+    }
     
     // Return user without password
     const { password, ...userWithoutPassword } = user;

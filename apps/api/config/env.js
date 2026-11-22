@@ -6,12 +6,12 @@ require("dotenv").config({ path: path.join(__dirname, "../.env") });
 
 const isProduction = process.env.NODE_ENV === "production";
 
-// Required in every environment: the app cannot sign tokens without them.
-const ALWAYS_REQUIRED = ["JWT_SECRET", "REFRESH_TOKEN_SECRET"];
+// Required in every environment: the app cannot sign tokens or store data
+// without them.
+const ALWAYS_REQUIRED = ["JWT_SECRET", "REFRESH_TOKEN_SECRET", "MONGODB_URI"];
 
 // Additionally required when running in production.
 const PRODUCTION_REQUIRED = [
-  "MONGODB_URI",
   "CLOUDINARY_CLOUD_NAME",
   "CLOUDINARY_API_KEY",
   "CLOUDINARY_API_SECRET",

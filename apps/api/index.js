@@ -91,6 +91,14 @@ app.get("/", (req, res) => {
 // Error handling middleware
 app.use(errorHandler);
 
-app.listen(config.port, () => {
-  console.log(`Server is running on port ${config.port}`);
-});
+// Connect to the database before accepting requests.
+db.connect()
+  .then(() => {
+    app.listen(config.port, () => {
+      console.log(`Server is running on port ${config.port}`);
+    });
+  })
+  .catch((error) => {
+    console.error("Could not connect to the database:", error.message);
+    process.exit(1);
+  });

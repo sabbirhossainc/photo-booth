@@ -50,6 +50,15 @@ class Notification {
   static async markAsUnread(id, userId) {
     return await db.notifications.update({ _id: id, userId }, { $set: { isRead: false } });
   }
+
+  /**
+   * Delete every notification that refers to a post
+   * @param {String} postId - Post ID
+   * @returns {Number} Number of deleted records
+   */
+  static async deleteByPost(postId) {
+    return await db.notifications.remove({ postId });
+  }
 }
 
 module.exports = Notification;

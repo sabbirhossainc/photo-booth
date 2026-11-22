@@ -58,6 +58,15 @@ class Comment {
   static async delete(id, userId) {
     return await db.comments.remove({ _id: id, userId });
   }
+
+  /**
+   * Delete every comment on a post
+   * @param {String} postId - Post ID
+   * @returns {Number} Number of deleted records
+   */
+  static async deleteByPost(postId) {
+    return await db.comments.remove({ postId });
+  }
 }
 
 module.exports = Comment;
