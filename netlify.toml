@@ -1,0 +1,21 @@
+# Netlify configuration for the web app (apps/web) in this npm-workspaces repo.
+# Netlify installs dependencies from the root lockfile automatically before the
+# build command runs.
+
+[build]
+  base = "."
+  command = "npm run build -w apps/web"
+  publish = "apps/web/dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # Set VITE_SERVER_BASE_URL in the Netlify UI (Site configuration ->
+  # Environment variables), e.g. https://<service>.onrender.com/api.
+  # It is read at build time, so changing it requires a new deploy.
+
+# Single-page app: serve index.html for every route so React Router can handle
+# deep links like /profile/:id on refresh.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

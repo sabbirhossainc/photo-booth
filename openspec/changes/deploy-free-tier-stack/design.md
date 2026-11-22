@@ -195,7 +195,7 @@ The constraints that shape the approach:
 ### D8. Hosting configuration
 
 - **Netlify:**
-  - `netlify.toml` at the repo root: `base = "."`, build command `npm ci && npm run build -w apps/web`, publish
+  - `netlify.toml` at the repo root: `base = "."`, build command `npm run build -w apps/web` (Netlify installs dependencies from the root lockfile itself), publish
     `apps/web/dist`.
   - SPA fallback `[[redirects]] from="/*" to="/index.html" status=200`.
   - Environment variable `VITE_SERVER_BASE_URL=https://<svc>.onrender.com/api`. It's read at build time, so changing

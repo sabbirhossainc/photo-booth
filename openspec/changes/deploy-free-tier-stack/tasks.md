@@ -62,7 +62,7 @@
 
 ## 7. Provision and deploy
 
-- [ ] 7.1 Add `netlify.toml` (build `npm ci && npm run build -w apps/web`, publish `apps/web/dist`, SPA redirect `/* /index.html 200`) and `apps/web/.env.example`; verify a local `npm run build -w apps/web` produces `apps/web/dist/index.html`
+- [x] 7.1 Add `netlify.toml` (build `npm run build -w apps/web` (Netlify installs dependencies itself), publish `apps/web/dist`, SPA redirect `/* /index.html 200`) and `apps/web/.env.example`; verify a local `npm run build -w apps/web` produces `apps/web/dist/index.html`
 - [ ] 7.2 Push to GitHub and create the Render free web service (repo root, build `npm ci -w apps/api`, start `npm start -w apps/api`, every production variable from design D8 with freshly generated secrets and `MONGODB_DB=photobooth`); verify `https://<svc>.onrender.com/api/health` returns `{"status":"ok"}`
 - [ ] 7.3 Run `npm run seed` against the production database and Cloudinary folder; verify `GET /api/posts` on Render returns the sample posts with `res.cloudinary.com` image URLs
 - [ ] 7.4 Create the Netlify site from the repo with `VITE_SERVER_BASE_URL=https://<svc>.onrender.com/api`, then add the Netlify URL to `CORS_ORIGINS` on Render and redeploy; verify that the live site loads, that refreshing `/post-details/<id>` doesn't 404, and that there are no CORS errors in the console
