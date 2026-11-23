@@ -12,8 +12,10 @@ process.env.JWT_SECRET = "test-access-secret";
 process.env.REFRESH_TOKEN_SECRET = "test-refresh-secret";
 process.env.MONGODB_URI = "mongodb://127.0.0.1:1/never-used";
 process.env.RESET_TIMING_PAD_MS = "0";
+// Blank (not delete): dotenv never overrides a variable that already exists, so
+// this keeps a developer's real apps/api/.env (e.g. live SMTP) out of the tests.
 for (const name of ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS", "MAIL_FROM", "WEB_APP_URL", "DEMO_EMAIL", "DEMO_PASSWORD"]) {
-  delete process.env[name];
+  process.env[name] = "";
 }
 
 const sameValue = (a, b) => (a instanceof Date && b instanceof Date ? a.getTime() === b.getTime() : a === b);

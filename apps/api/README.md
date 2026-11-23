@@ -34,7 +34,7 @@ on the host. [`.env.example`](.env.example) lists every variable.
 | `DEMO_EMAIL` | — | Demo account email, used by the seed script and demo login |
 | `DEMO_PASSWORD` | — | Demo account password |
 | `SMTP_HOST` | for reset email | SMTP server, e.g. `smtp-relay.brevo.com` |
-| `SMTP_PORT` | — | SMTP port (default `587`; `465` uses TLS from the start) |
+| `SMTP_PORT` | — | SMTP port (default `587`; `465` uses TLS from the start). Use `2525` on Render's free plan, which blocks 25/465/587 |
 | `SMTP_USER` | — | SMTP login (not needed for servers without authentication) |
 | `SMTP_PASS` | — | SMTP password or key |
 | `MAIL_FROM` | for reset email | Sender shown on emails, e.g. `Photo Booth <you@example.com>`. Must be verified at the SMTP provider |
@@ -85,12 +85,22 @@ How it behaves:
 
 Any SMTP service works. Brevo's free plan sends about 300 emails a day with no card and no domain of your own.
 
-1. Create a Brevo account and verify a sender address (**Senders, Domains & Dedicated IPs → Senders**).
+1. Create a Brevo account and verify a sender address (**Senders, Domains & Dedicated IPs → Senders**). If you send from
+   your own domain, authenticate the domain there first (DKIM and DMARC records show green), then add an address on it
+   as a sender and use that address in `MAIL_FROM`.
 2. Open **SMTP & API → SMTP** and generate an SMTP key. The SMTP server is `smtp-relay.brevo.com`, port `587`, and the
-   login is the SMTP login shown on that page (not your account email).
+   login is the SMTP login shown on that page (not your account email). The key starts with `xsmtpsib-`; an API key
+   (`xkeysib-`) does not work for SMTP.
 3. Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` (the key), `MAIL_FROM` (the verified sender) and `WEB_APP_URL`
    in `apps/api/.env`, or on the host in production.
-4. Request a reset for a test account and open the link in the email.
+   **On Render's free plan set `SMTP_PORT=2525`.** Render blocks outgoing traffic on ports 25, 465 and 587, so 587
+   times out there and every reset request gets `503 EMAIL_UNAVAILABLE`. Brevo accepts 2525 the same way it accepts 587.
+4. Check the API's startup log: it prints `[mail] SMTP ready (host:port)`, or `[mail] SMTP check failed` with the error
+   code (`ETIMEDOUT` = port blocked, `EAUTH` = wrong login or key).
+5. Request a reset for a test account and open the link in the email.
+
+The web app sends requests to whichever API `VITE_SERVER_BASE_URL` in `apps/web/.env.local` names. If that is the
+hosted API, the mail settings in your local `apps/api/.env` are not used: the hosted API's environment is.
 
 The step-by-step version for the deployed site is Step 8 of the root [`instructions.md`](../../instructions.md).
 

@@ -95,3 +95,31 @@ test("a provider failure becomes EMAIL_UNAVAILABLE and the token is not logged",
   assert.ok(errors.length > 0, "the failure is logged");
   assert.ok(![...logs, ...errors].some((line) => line.includes(TOKEN)));
 });
+
+test("the startup check logs when the SMTP server accepts the login", async () => {
+  mailer.setTransport({ verify: async () => true });
+  assert.equal(await mailer.verifyConnection(), true);
+  assert.ok(logs.some((line) => line.includes("[mail] SMTP ready")));
+});
+
+test("the startup check logs a failure with its code, never throws, and never logs the password", async () => {
+  const original = { ...config.mail };
+  Object.assign(config.mail, { host: "smtp.example.com", port: 587, user: "login@example.com", pass: "secret-smtp-key" });
+  try {
+    mailer.setTransport({
+      verify: async () => {
+        throw Object.assign(new Error("Connection timeout"), { code: "ETIMEDOUT", command: "CONN" });
+      },
+    });
+    assert.equal(await mailer.verifyConnection(), false);
+    assert.ok(errors.some((line) => line.includes("SMTP check failed") && line.includes("ETIMEDOUT") && line.includes("smtp.example.com:587")));
+    assert.ok(![...logs, ...errors].some((line) => line.includes("secret-smtp-key")));
+  } finally {
+    Object.assign(config.mail, original);
+  }
+});
+
+test("the startup check says so when SMTP is not configured", async () => {
+  assert.equal(await mailer.verifyConnection(), false);
+  assert.ok(logs.some((line) => line.includes("SMTP is not configured")));
+});

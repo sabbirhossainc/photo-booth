@@ -41,6 +41,36 @@ const getTransport = () => {
   return transport;
 };
 
+/** Error details that tell a blocked port, a bad login and a rejected sender apart. Never includes credentials. */
+const describeError = (error) =>
+  [error.code || error.name, error.responseCode, error.command, error.message].filter(Boolean).join(" ");
+
+/**
+ * Check once (at startup) that the SMTP server is reachable and accepts the
+ * login, and log the result. Never throws and sends nothing.
+ *
+ * @returns {Promise<Boolean>} true when the server answered and accepted the login
+ */
+const verifyConnection = async () => {
+  if (!transport && !smtpConfigured()) {
+    console.log(
+      config.isProduction
+        ? "[mail] SMTP is not configured: password reset email is unavailable"
+        : "[mail] SMTP is not configured: reset links will be printed to the console"
+    );
+    return false;
+  }
+  const where = `${config.mail.host}:${config.mail.port}`;
+  try {
+    await getTransport().verify();
+    console.log(`[mail] SMTP ready (${where})`);
+    return true;
+  } catch (error) {
+    console.error(`[mail] SMTP check failed (${where}):`, describeError(error));
+    return false;
+  }
+};
+
 const escapeHtml = (value) =>
   String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 
@@ -119,9 +149,17 @@ const sendPasswordResetEmail = async ({ to, name, token }) => {
     await getTransport().sendMail({ from: config.mail.from, to, subject, text, html });
     return { delivered: "smtp" };
   } catch (error) {
-    console.error("Password reset email failed:", error.code || error.name, error.message);
+    console.error("Password reset email failed:", describeError(error));
     throw new EmailUnavailableError("The email provider rejected the message");
   }
 };
 
-module.exports = { EmailUnavailableError, isAvailable, buildResetEmail, resetLink, sendPasswordResetEmail, setTransport };
+module.exports = {
+  EmailUnavailableError,
+  isAvailable,
+  buildResetEmail,
+  resetLink,
+  sendPasswordResetEmail,
+  setTransport,
+  verifyConnection,
+};
