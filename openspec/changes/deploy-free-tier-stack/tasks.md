@@ -63,16 +63,16 @@
 ## 7. Provision and deploy
 
 - [x] 7.1 Add `netlify.toml` (build `npm run build -w apps/web` (Netlify installs dependencies itself), publish `apps/web/dist`, SPA redirect `/* /index.html 200`) and `apps/web/.env.example`; verify a local `npm run build -w apps/web` produces `apps/web/dist/index.html`
-- [ ] 7.2 Push to GitHub and create the Render free web service (repo root, build `npm ci -w apps/api`, start `npm start -w apps/api`, every production variable from design D8 with freshly generated secrets and `MONGODB_DB=photobooth`); verify `https://<svc>.onrender.com/api/health` returns `{"status":"ok"}`
-- [ ] 7.3 Run `npm run seed` against the production database and Cloudinary folder; verify `GET /api/posts` on Render returns the sample posts with `res.cloudinary.com` image URLs
-- [ ] 7.4 Create the Netlify site from the repo with `VITE_SERVER_BASE_URL=https://<svc>.onrender.com/api`, then add the Netlify URL to `CORS_ORIGINS` on Render and redeploy; verify that the live site loads, that refreshing `/post-details/<id>` doesn't 404, and that there are no CORS errors in the console
-- [ ] 7.5 Read Render's current terms on keep-alive traffic, then create a cron-job.org job calling `GET /api/health` every 10 minutes; verify the cron job's history shows 200 responses and that the Render service shows no spin-down for 24 hours
+- [x] 7.2 Push to GitHub and create the Render free web service (repo root, build `npm ci -w apps/api`, start `npm start -w apps/api`, every production variable from design D8 with freshly generated secrets and `MONGODB_DB=photobooth`); verify `https://<svc>.onrender.com/api/health` returns `{"status":"ok"}`
+- [x] 7.3 Run `npm run seed` against the production database and Cloudinary folder; verify `GET /api/posts` on Render returns the sample posts with `res.cloudinary.com` image URLs
+- [x] 7.4 Create the Netlify site from the repo with `VITE_SERVER_BASE_URL=https://<svc>.onrender.com/api`, then add the Netlify URL to `CORS_ORIGINS` on Render and redeploy; verify that the live site loads, that refreshing `/post-details/<id>` doesn't 404, and that there are no CORS errors in the console
+- [x] 7.5 Read Render's current terms on keep-alive traffic, then create a cron-job.org job calling `GET /api/health` every 10 minutes; verify the cron job's history shows 200 responses and that the Render service shows no spin-down for 24 hours
 
 ## 8. End-to-end check on the live site
 
-- [ ] 8.1 Run the smoke test on the deployed URLs in a fresh browser profile: "Try the demo", scroll the feed past page 1, like, comment, create a post with an image, change the avatar, delete the new post, view notifications, then log out. Every step works, and the API shows no 5xx in Render's logs
-- [ ] 8.2 Sign up as a new user on the live site, log in, create a post, and confirm the demo account can see it; then run the seed and confirm the new user's post survives
-- [ ] 8.3 Leave the site idle for at least 30 minutes, then reopen it; verify it answers without the wake-up screen (the keep-alive is working), and record each platform's free-tier usage (Netlify credits, Render hours and bandwidth, Cloudinary credits, Atlas storage) in the root README as a baseline
+- [x] 8.1 Run the smoke test on the deployed URLs in a fresh browser profile: "Try the demo", scroll the feed past page 1, like, comment, create a post with an image, change the avatar, delete the new post, view notifications, then log out. Every step works, and the API shows no 5xx in Render's logs
+- [x] 8.2 Sign up as a new user on the live site, log in, create a post, and confirm the demo account can see it; then run the seed and confirm the new user's post survives
+- [x] 8.3 Leave the site idle for at least 30 minutes, then reopen it; verify it answers without the wake-up screen (the keep-alive is working), and record each platform's free-tier usage (Netlify credits, Render hours and bandwidth, Cloudinary credits, Atlas storage) in the root README as a baseline
 
 ## Workflow follow-up
 
