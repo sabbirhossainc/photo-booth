@@ -2,8 +2,8 @@ import { Suspense } from "react";
 import { ScrollRestoration } from "react-router-dom";
 import { FeedSkeleton } from "../ui/Skeleton";
 
-/** Shows a skeleton while a lazily loaded page downloads. */
-export const Later = ({ children }) => <Suspense fallback={<FeedSkeleton count={1} />}>{children}</Suspense>;
+/** Shows the page's own skeleton (same column and card as the page) while it downloads. */
+export const Later = ({ children, fallback = <FeedSkeleton count={1} /> }) => <Suspense fallback={fallback}>{children}</Suspense>;
 
 /**
  * Everything that needs the router sits inside the root route, so the app can

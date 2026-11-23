@@ -17,7 +17,7 @@ const NotificationRow = ({ notification, unread }) => (
     <Link
       to={targetOf(notification)}
       viewTransition
-      className="flex items-center gap-3 border-b border-line px-4 py-3 hover:bg-surface-2"
+      className="flex items-center gap-3 border-b border-line px-gutter py-3 hover:bg-surface-2"
       aria-label={`${notification.fromUser?.name ?? "Someone"} ${TEXT[notification.type] ?? "interacted with you"}${unread ? ", unread" : ""}`}
     >
       <Avatar user={notification.fromUser} />
@@ -60,7 +60,7 @@ const NotificationPage = () => {
     <div className="column md:py-4">
       <Seo title="Notifications" noindex />
       <div className="column-card min-h-[70dvh]">
-        <div className="sticky top-14 z-20 flex h-12 items-center justify-between border-b border-line bg-surface/90 px-4 backdrop-blur md:top-0 md:rounded-t-[var(--radius-card)]">
+        <div className="sticky top-14 z-20 flex h-12 items-center justify-between border-b border-line bg-surface/90 px-gutter backdrop-blur md:top-0 md:rounded-t-[var(--radius-card)]">
           <h1 className="text-base font-bold">Notifications</h1>
           {fresh && fresh.size > 0 && (
             <button type="button" onClick={clearDots} className="text-sm font-semibold text-accent-ink hover:underline">
@@ -73,7 +73,7 @@ const NotificationPage = () => {
 
         {isError && <ErrorState title="Couldn't load notifications" message={getErrorMessage(error)} onRetry={refetch} retrying={isRefetching} />}
 
-        {data && data.length === 0 && <p className="px-4 py-16 text-center text-sm text-muted">No notifications yet. Likes and replies will show up here.</p>}
+        {data && data.length === 0 && <p className="px-gutter py-16 text-center text-sm text-muted">No notifications yet. Likes and replies will show up here.</p>}
 
         {data && data.length > 0 && (
           <ul aria-label="Notifications">

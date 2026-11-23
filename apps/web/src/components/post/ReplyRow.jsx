@@ -42,10 +42,10 @@ const ReplyRow = ({ comment, postId, last = false }) => {
       animate={{ opacity: comment.pending ? 0.65 : 1, y: 0 }}
       exit={{ opacity: 0, height: 0, marginBottom: 0 }}
       transition={{ duration: 0.2, ease: "easeOut" }}
-      className="flex gap-3 px-4"
+      className="flex gap-3 px-gutter"
     >
       {/* Avatar column: the thread line runs down to the next reply */}
-      <div className="flex flex-col items-center">
+      <div className="flex shrink-0 flex-col items-center">
         <Link to={profile} aria-hidden="true" tabIndex={-1}>
           <Avatar user={comment.user} size="sm" />
         </Link>
@@ -53,7 +53,7 @@ const ReplyRow = ({ comment, postId, last = false }) => {
       </div>
 
       <div className={`min-w-0 flex-1 ${last ? "pb-3" : "pb-5"}`}>
-        <div className="flex items-center gap-2">
+        <div className="flex h-8 items-center gap-2">
           <Link to={profile} className="truncate text-[15px] font-semibold hover:underline">
             {comment.user?.name ?? "Unknown"}
           </Link>
@@ -65,7 +65,7 @@ const ReplyRow = ({ comment, postId, last = false }) => {
             <span className="ml-auto">
               <Menu
                 trigger={
-                  <button type="button" className="tap press -mr-2 text-muted hover:text-fg" aria-label="Reply options">
+                  <button type="button" className="tap press -mr-2.5 text-muted hover:text-fg" aria-label="Reply options">
                     <MoreIcon className="h-5 w-5" />
                   </button>
                 }
@@ -104,10 +104,10 @@ const ReplyRow = ({ comment, postId, last = false }) => {
               onKeyDown={(event) => event.key === "Escape" && setEditing(false)}
             />
             <div className="flex gap-2">
-              <button type="submit" className="btn btn-primary min-h-10 px-4" disabled={!draft.trim()}>
+              <button type="submit" className="btn btn-primary min-h-10 px-gutter" disabled={!draft.trim()}>
                 Save
               </button>
-              <button type="button" className="btn min-h-10 px-4" onClick={() => setEditing(false)}>
+              <button type="button" className="btn min-h-10 px-gutter" onClick={() => setEditing(false)}>
                 Cancel
               </button>
             </div>

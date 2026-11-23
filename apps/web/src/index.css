@@ -63,6 +63,9 @@
   --color-danger: var(--danger);
 
   --radius-card: 1.25rem;
+
+  /* Side padding shared by every card, row, header and dialog (20px) */
+  --spacing-gutter: 1.25rem;
   --shadow-pop: var(--shadow-pop);
 }
 
@@ -88,10 +91,19 @@ img {
   max-width: 100%;
 }
 
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 6px;
+/* In the base layer so component and utility classes can override it. Text
+   fields show their own accent border on focus; an outline on top of that
+   was the "double border". */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: none;
+  }
 }
 
 ::selection {

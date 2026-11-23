@@ -12,7 +12,7 @@ const MoreFromAuthor = ({ author, currentPostId }) => {
   if (others.length === 0) return null;
 
   return (
-    <section aria-label={`More from ${author.name}`} className="border-t border-line px-4 py-5">
+    <section aria-label={`More from ${author.name}`} className="border-t border-line px-gutter py-5">
       <h2 className="mb-3 text-sm font-semibold text-muted">More from {author.name}</h2>
       <ul className="grid grid-cols-3 gap-1.5">
         {others.map((post) => (

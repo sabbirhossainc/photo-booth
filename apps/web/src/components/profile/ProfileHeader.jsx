@@ -15,7 +15,7 @@ const ProfileHeader = ({ user, postsCount }) => {
   const website = safeUrl(user?.website);
 
   return (
-    <section aria-label="Profile" className="px-4 py-6">
+    <section aria-label="Profile" className="px-gutter py-6">
       <div className="flex items-center gap-4">
         <Avatar user={user} size="lg" alt={`${user?.name ?? "User"}'s profile picture`} className="!h-20 !w-20" />
         <div className="min-w-0 flex-1">

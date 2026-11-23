@@ -20,7 +20,7 @@ const TopBar = () => {
   const goBack = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate(HOME_ROUTE, { viewTransition: true }));
 
   return (
-    <div className="sticky top-14 z-20 flex h-12 items-center gap-1 border-b border-line bg-surface/90 px-2 backdrop-blur md:top-0 md:rounded-t-[var(--radius-card)]">
+    <div className="sticky top-14 z-20 flex h-12 items-center gap-1 border-b border-line bg-surface/90 px-2.5 backdrop-blur md:top-0 md:rounded-t-[var(--radius-card)]">
       <button type="button" onClick={goBack} className="tap press" aria-label="Back">
         <BackIcon />
       </button>

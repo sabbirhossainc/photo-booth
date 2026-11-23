@@ -13,6 +13,7 @@ import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 
 import PrivateRoutes from "./routes/PrivateRoutes";
+import { CreatePostSkeleton, EditProfileSkeleton } from "./components/ui/Skeleton";
 import LegacyPostRedirect from "./routes/LegacyPostRedirect";
 import AppShell from "./components/shell/AppShell";
 import {
@@ -48,7 +49,7 @@ const appRoutes = (wrap = (outlet) => outlet) => (
         <Route element={<NotificationPage />} path={NOTIFICATION_ROUTE} />
         <Route
           element={
-            <Later>
+            <Later fallback={<CreatePostSkeleton />}>
               <PostCreatePage />
             </Later>
           }
@@ -56,7 +57,7 @@ const appRoutes = (wrap = (outlet) => outlet) => (
         />
         <Route
           element={
-            <Later>
+            <Later fallback={<EditProfileSkeleton />}>
               <ProfileEditPage />
             </Later>
           }

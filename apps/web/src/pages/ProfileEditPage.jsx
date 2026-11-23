@@ -19,14 +19,14 @@ const ProfileEditPage = () => {
     <div className="column md:py-4">
       <Seo title="Edit profile" noindex />
       <div className="column-card pb-8">
-        <div className="flex h-12 items-center gap-1 border-b border-line px-2">
+        <div className="flex h-12 items-center gap-1 border-b border-line px-2.5">
           <button type="button" onClick={back} className="tap press" aria-label="Back">
             <BackIcon />
           </button>
           <h1 className="text-base font-bold">Edit profile</h1>
         </div>
 
-        <div className="flex flex-col gap-8 px-5 pt-6">
+        <div className="flex flex-col gap-8 px-gutter pt-6">
           <AvatarEditor />
           <ProfileForm />
           <section aria-labelledby="password-heading" className="border-t border-line pt-6">

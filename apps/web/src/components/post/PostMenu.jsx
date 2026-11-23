@@ -27,7 +27,7 @@ const PostMenu = ({ post, onDeleted }) => {
     <>
       <Menu
         trigger={
-          <button type="button" className="tap press -mr-2 text-muted hover:text-fg" aria-label="Post options">
+          <button type="button" className="tap press -mr-2.5 text-muted hover:text-fg" aria-label="Post options">
             <MoreIcon />
           </button>
         }

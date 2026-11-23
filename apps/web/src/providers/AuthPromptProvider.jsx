@@ -49,7 +49,7 @@ const AuthPromptProvider = ({ children }) => {
         description={reason ?? ""}
         size="sm"
       >
-        <div className="flex flex-col gap-2 px-5 pt-2 pb-5">
+        <div className="flex flex-col gap-2 px-gutter pt-2 pb-5">
           <button type="button" data-autofocus className="btn btn-primary btn-block" onClick={() => go(LOGIN_ROUTE)}>
             Log in
           </button>

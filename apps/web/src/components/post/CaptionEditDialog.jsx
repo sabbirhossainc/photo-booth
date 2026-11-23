@@ -20,7 +20,7 @@ const CaptionEditDialog = ({ post, open, onOpenChange }) => {
 
   return (
     <Dialog open={open} onOpenChange={(next) => { if (next) setText(post.caption ?? ""); onOpenChange(next); }} title="Edit caption" size="md">
-      <form onSubmit={save} className="flex flex-col gap-3 px-5 pt-2 pb-5">
+      <form onSubmit={save} className="flex flex-col gap-3 px-gutter pt-2 pb-5">
         <label htmlFor={`caption-${post._id}`} className="sr-only">
           Caption
         </label>

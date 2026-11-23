@@ -52,7 +52,7 @@ export const TabBar = () => {
 
 /** Phone-only top bar: logo plus the menu (theme, edit profile, log out). */
 export const PhoneTopBar = () => (
-  <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-page/90 px-2 backdrop-blur md:hidden">
+  <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-page/90 px-2.5 backdrop-blur md:hidden">
     <span className="w-11" aria-hidden="true" />
     <Link to={HOME_ROUTE} aria-label="Photo Booth home" className="press">
       <Logo decorative className="h-7" />

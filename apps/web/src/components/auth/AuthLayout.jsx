@@ -12,8 +12,8 @@ const AuthLayout = ({ title, subtitle, children, footer, seoTitle, noindex = fal
   <main id="main" className="flex min-h-dvh flex-col items-center justify-center px-4 py-10">
     <Seo title={seoTitle ?? title} noindex={noindex} />
     <div className="w-full max-w-sm">
-      <Link to={HOME_ROUTE} className="mb-8 flex justify-center press" aria-label="Photo Booth home">
-        <Logo withWordmark className="h-10" />
+      <Link to={HOME_ROUTE} className="mb-6 flex justify-center press" aria-label="Photo Booth home">
+        <Logo withWordmark stacked className="h-12" />
       </Link>
 
       <div className="rounded-3xl border border-line bg-surface p-6 sm:p-8">

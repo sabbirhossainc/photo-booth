@@ -107,11 +107,11 @@ const Dialog = ({ open, onOpenChange, title, description, hideTitle = false, siz
                     </div>
                   )}
 
-                  <RadixDialog.Title className={hideTitle ? "sr-only" : "px-5 pt-3 pb-1 text-lg font-bold md:pt-5"}>
+                  <RadixDialog.Title className={hideTitle ? "sr-only" : "px-gutter pt-3 pb-1 text-lg font-bold md:pt-5"}>
                     {title}
                   </RadixDialog.Title>
                   {description ? (
-                    <RadixDialog.Description className="px-5 pb-2 text-sm text-muted">{description}</RadixDialog.Description>
+                    <RadixDialog.Description className="px-gutter pb-2 text-sm text-muted">{description}</RadixDialog.Description>
                   ) : (
                     <RadixDialog.Description className="sr-only">{title}</RadixDialog.Description>
                   )}

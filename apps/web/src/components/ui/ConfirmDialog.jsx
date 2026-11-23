@@ -9,7 +9,7 @@ import Dialog from "./Dialog";
  */
 const ConfirmDialog = ({ open, onOpenChange, title, description, confirmLabel = "Delete", onConfirm, danger = true }) => (
   <Dialog open={open} onOpenChange={onOpenChange} title={title} description={description} size="sm">
-    <div className="flex flex-col gap-2 px-5 pt-2 pb-5 md:flex-row-reverse">
+    <div className="flex flex-col gap-2 px-gutter pt-2 pb-5 md:flex-row-reverse">
       <button
         type="button"
         data-autofocus

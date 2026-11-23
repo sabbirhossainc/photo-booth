@@ -49,14 +49,6 @@ transport security.
 - **WHEN** any API endpoint responds
 - **THEN** the response includes the standard security headers
 
-### Requirement: Password reset by email is off in production
-The forgot-password and reset-password endpoints SHALL respond 501 in production, and reset tokens MUST NOT be written
-to logs. The client SHALL NOT offer a "forgot password" option.
-
-#### Scenario: Forgot-password in production
-- **WHEN** someone calls the forgot-password endpoint in production
-- **THEN** the API responds 501 and no reset token is created or logged
-
 ### Requirement: Errors don't leak internals
 Error responses SHALL contain only a message and, where relevant, an error code. They MUST NOT contain stack traces or
 database details. An upload or request body over the size limit SHALL get 413 instead of 500.
@@ -64,3 +56,28 @@ database details. An upload or request body over the size limit SHALL get 413 in
 #### Scenario: Oversized JSON body
 - **WHEN** a client sends a request body larger than the configured limit
 - **THEN** the API responds 413 with a short message
+
+### Requirement: Reset endpoints are rate limited
+The forgot-password and reset-password endpoints SHALL be limited per client IP address more strictly than general
+endpoints, and over-limit requests SHALL get HTTP 429 with the standard rate-limit code.
+
+#### Scenario: Repeated reset requests
+- **WHEN** one IP address sends more reset requests than the limit allows within its window
+- **THEN** further requests get 429 until the window resets
+
+### Requirement: Optional authentication on public reads
+Public read endpoints that personalise their response (the posts list and single post) SHALL accept an optional access
+token. A missing or malformed token SHALL be treated as anonymous. An expired token SHALL get 401 `TOKEN_EXPIRED`, so a
+signed-in client refreshes and retries instead of silently receiving anonymous data.
+
+#### Scenario: Anonymous feed
+- **WHEN** the posts list is requested with no token
+- **THEN** it responds 200 with `likedByMe` false on every post
+
+#### Scenario: Malformed token on a public read
+- **WHEN** the posts list is requested with a token that is not a valid token
+- **THEN** it responds 200 as for an anonymous request
+
+#### Scenario: Expired token on a public read
+- **WHEN** the posts list is requested with an expired access token
+- **THEN** it responds 401 with code `TOKEN_EXPIRED`, and the client refreshes and retries once

@@ -34,7 +34,7 @@ const CommentForm = ({ postId, autoFocus = false, compact = false }) => {
 
   return (
     <form
-      className={`flex items-center gap-3 ${compact ? "py-2" : "px-4 py-3"}`}
+      className={`flex items-center gap-3 ${compact ? "py-2" : "px-gutter py-3"}`}
       onSubmit={(event) => {
         event.preventDefault();
         send();

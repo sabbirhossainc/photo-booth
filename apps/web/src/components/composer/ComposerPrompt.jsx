@@ -9,7 +9,7 @@ const ComposerPrompt = () => {
   if (!auth?.accessToken) return null;
 
   return (
-    <div className="hidden items-center gap-3 border-b border-line px-4 py-3 md:flex">
+    <div className="hidden items-center gap-3 border-b border-line px-gutter py-3 md:flex">
       <Avatar user={auth.user} />
       <button
         type="button"

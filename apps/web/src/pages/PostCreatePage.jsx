@@ -12,7 +12,7 @@ const PostCreatePage = () => {
     <div className="column md:py-4">
       <Seo title="New post" noindex />
       <div className="column-card min-h-[60dvh]">
-        <div className="flex h-12 items-center gap-1 border-b border-line px-2">
+        <div className="flex h-12 items-center gap-1 border-b border-line px-2.5">
           <button type="button" onClick={() => navigate(HOME_ROUTE, { viewTransition: true })} className="tap press" aria-label="Back to the feed">
             <BackIcon />
           </button>

@@ -67,7 +67,7 @@ const ComposerForm = ({ onDone }) => {
   };
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4 px-5 pt-2 pb-5" noValidate>
+    <form onSubmit={submit} className="flex flex-col gap-4 px-gutter pt-2 pb-5" noValidate>
       <div className="flex gap-3">
         <Avatar user={auth?.user} />
         <div className="min-w-0 flex-1">

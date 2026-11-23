@@ -40,7 +40,7 @@ const ProfilePage = () => {
     body = (
       <>
         <ProfileHeader user={data.user} postsCount={data.postsCount} />
-        <h2 className="border-t border-line px-4 pt-4 pb-3 text-sm font-semibold text-muted">Posts</h2>
+        <h2 className="border-t border-line px-gutter pt-4 pb-3 text-sm font-semibold text-muted">Posts</h2>
         <PhotoGrid posts={data.posts} name={data.user.name} />
       </>
     );
