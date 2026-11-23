@@ -34,11 +34,11 @@ const PostCreateHeader = () => {
 
       if (response.status === 201) {
         setNewPost(null);
-        const message = response.statusText || {}; 
+        // statusText is empty over HTTP/2, so always use a fixed string message
         dispatch({
           type: actions.post.DATA_CREATED,
           data: response.data,
-          success:message || 'Post created!'
+          success: "Post created!",
         });
         navigate(HOME_ROUTE);
       }
