@@ -30,6 +30,16 @@ class Comment {
   }
 
   /**
+   * Count comments for many posts in one query
+   * @param {String[]} postIds - Post IDs
+   * @returns {Object} Map of postId -> count (absent means zero)
+   */
+  static async countByPosts(postIds) {
+    if (!postIds.length) return {};
+    return await db.comments.groupCount("postId", { postId: { $in: postIds } });
+  }
+
+  /**
    * Find a comment by ID
    * @param {String} id - Comment ID
    * @returns {Object} Found comment

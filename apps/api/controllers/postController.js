@@ -3,50 +3,25 @@ const Comment = require("../models/Comment");
 const Notification = require("../models/Notification");
 const User = require("../models/User");
 const media = require("../config/media");
+const { shapePosts, publicUser, userFor } = require("../libs/serializers");
+const { decodeCursor } = require("../libs/cursor");
 
-/**
- * Helper function to populate post with likes and comments user data
- * @param {Object} post - Post object
- * @returns {Object} Post with populated likes and comments
- */
-const populatePostData = async (post) => {
-  // Get liked users data
-  let likedUsers = [];
-  if (post.likes && post.likes.length > 0) {
-    likedUsers = await Promise.all(
-      post.likes.map(async (userId) => {
-        const likeUser = await User.findById(userId);
-        if (likeUser) {
-          const { password, ...likeUserWithoutPassword } = likeUser;
-          return likeUserWithoutPassword;
-        }
-        return null;
-      })
-    );
-    // Filter out null values in case some users don't exist
-    likedUsers = likedUsers.filter((user) => user !== null);
-  }
+const MAX_PAGE_SIZE = 50;
+const MAX_COMMENT_LENGTH = 1000;
+const MAX_IMAGE_SIDE = 20000;
 
-  // Get comments with user data
-  const comments = await Comment.getPostComments(post._id);
-  const commentsWithUserData = await Promise.all(
-    comments.map(async (comment) => {
-      const commentUser = await User.findById(comment.userId);
-      const { password, ...commentUserWithoutPassword } = commentUser || { name: "Unknown", avatar: null };
-      return {
-        ...comment,
-        user: commentUserWithoutPassword,
-      };
-    })
-  );
+/** Id of the requesting user, or null for anonymous requests. */
+const viewerOf = (req) => (req.user ? req.user._id : null);
 
-  return {
-    ...post,
-    likes: likedUsers,
-    likesCount: likedUsers.length,
-    comments: commentsWithUserData,
-    commentsCount: commentsWithUserData.length,
-  };
+/** Valid image dimension, or undefined when absent or out of range. */
+const dimension = (value) => (Number.isInteger(value) && value > 0 && value <= MAX_IMAGE_SIDE ? value : undefined);
+
+/** Trimmed comment text, or null when it is missing, blank or too long. */
+const cleanComment = (text) => {
+  if (typeof text !== "string") return null;
+  const trimmed = text.trim();
+  if (!trimmed || trimmed.length > MAX_COMMENT_LENGTH) return null;
+  return trimmed;
 };
 
 /**
@@ -56,7 +31,7 @@ const populatePostData = async (post) => {
  */
 const createPost = async (req, res) => {
   try {
-    const { caption, image, imagePublicId } = req.body || {};
+    const { caption, image, imagePublicId, width, height } = req.body || {};
 
     // The image must already be uploaded to this app's Cloudinary folder
     if (!media.isOwnImage(image, imagePublicId, "post")) {
@@ -69,9 +44,12 @@ const createPost = async (req, res) => {
       caption: typeof caption === "string" ? caption : "",
       image,
       imagePublicId,
+      width: dimension(width),
+      height: dimension(height),
     });
 
-    res.status(201).json(post);
+    const [shaped] = await shapePosts([post], { viewerId: req.user._id });
+    res.status(201).json(shaped);
   } catch (error) {
     console.error("Create post error:", error);
     res.status(500).json({ message: "Server error" });
@@ -79,35 +57,29 @@ const createPost = async (req, res) => {
 };
 
 /**
- * Get all posts (paginated)
+ * Get posts, newest first. Use `before` (the cursor of the last post you
+ * have) to load the next page; `page` is still accepted for older clients.
  * @param {Object} req - Request object
  * @param {Object} res - Response object
  */
 const getPosts = async (req, res) => {
   try {
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 10;
+    const limit = Math.min(Math.max(parseInt(req.query.limit) || 10, 1), MAX_PAGE_SIZE);
 
-    const posts = await Post.findAll(page, limit);
+    let posts;
+    if (req.query.before !== undefined) {
+      const before = decodeCursor(req.query.before);
+      if (!before) {
+        return res.status(400).json({ message: "Invalid cursor", code: "BAD_REQUEST" });
+      }
+      posts = await Post.findPage({ limit, before });
+    } else if (parseInt(req.query.page) > 1) {
+      posts = await Post.findAll(parseInt(req.query.page), limit);
+    } else {
+      posts = await Post.findPage({ limit });
+    }
 
-    // Get complete data for each post
-    const postsWithCompleteData = await Promise.all(
-      posts.map(async (post) => {
-        // Get post author data
-        const user = await User.findById(post.userId);
-        const { password, ...userWithoutPassword } = user || { name: "Unknown", avatar: null };
-
-        // Populate likes and comments
-        const populatedPost = await populatePostData(post);
-
-        return {
-          ...populatedPost,
-          user: userWithoutPassword,
-        };
-      })
-    );
-
-    res.json(postsWithCompleteData);
+    res.json(await shapePosts(posts, { viewerId: viewerOf(req) }));
   } catch (error) {
     console.error("Get posts error:", error);
     res.status(500).json({ message: "Server error" });
@@ -115,7 +87,7 @@ const getPosts = async (req, res) => {
 };
 
 /**
- * Get a post by ID
+ * Get a post by ID, with all of its comments
  * @param {Object} req - Request object
  * @param {Object} res - Response object
  */
@@ -123,24 +95,14 @@ const getPostById = async (req, res) => {
   try {
     const { id } = req.params;
 
-    // Find post
     const post = await Post.findById(id);
 
     if (!post) {
       return res.status(404).json({ message: "Post not found" });
     }
 
-    // Get user data (the author may have been deleted)
-    const user = await User.findById(post.userId);
-    const { password, ...userWithoutPassword } = user || { name: "Unknown", avatar: null };
-
-    // Populate likes and comments
-    const populatedPost = await populatePostData(post);
-
-    res.json({
-      ...populatedPost,
-      user: userWithoutPassword,
-    });
+    const [shaped] = await shapePosts([post], { viewerId: viewerOf(req), withComments: true });
+    res.json(shaped);
   } catch (error) {
     console.error("Get post by ID error:", error);
     res.status(500).json({ message: "Server error" });
@@ -178,8 +140,9 @@ const updatePost = async (req, res) => {
 
     // Get updated post
     const updatedPost = await Post.findById(id);
+    const [shaped] = await shapePosts([updatedPost], { viewerId: req.user._id });
 
-    res.json(updatedPost);
+    res.json(shaped);
   } catch (error) {
     console.error("Update post error:", error);
     res.status(500).json({ message: "Server error" });
@@ -225,40 +188,79 @@ const deletePost = async (req, res) => {
 };
 
 /**
- * Toggle like on a post
+ * Put a like into an explicit state and answer with the new state.
+ * Notifies the author only when a like is newly added.
+ */
+const applyLike = async (req, res, desired) => {
+  const { id } = req.params;
+
+  const post = await Post.findById(id);
+  if (!post) {
+    return res.status(404).json({ message: "Post not found" });
+  }
+
+  const { changed } = await Post.setLike(id, req.user._id, desired);
+
+  if (changed && desired && post.userId !== req.user._id) {
+    await Notification.create({
+      type: "like",
+      userId: post.userId,
+      fromUserId: req.user._id,
+      postId: id,
+    });
+  }
+
+  const fresh = await Post.findById(id);
+  return res.json({
+    message: desired ? "Post liked" : "Post unliked",
+    liked: desired,
+    likesCount: (fresh.likes || []).length,
+  });
+};
+
+/**
+ * Toggle like on a post (kept for older clients; prefer PUT/DELETE)
  * @param {Object} req - Request object
  * @param {Object} res - Response object
  */
 const toggleLike = async (req, res) => {
   try {
-    const { id } = req.params;
-
-    // Find post
-    const post = await Post.findById(id);
-
+    const post = await Post.findById(req.params.id);
     if (!post) {
       return res.status(404).json({ message: "Post not found" });
     }
-
-    // Toggle like
-    const result = await Post.toggleLike(id, req.user._id);
-
-    // Create notification only when post is liked
-    if (result.liked && post.userId !== req.user._id) {
-      await Notification.create({
-        type: "like",
-        userId: post.userId,
-        fromUserId: req.user._id,
-        postId: id,
-      });
-    }
-
-    res.json({
-      message: result.liked ? "Post liked" : "Post unliked",
-      liked: result.liked,
-    });
+    const alreadyLiked = (post.likes || []).includes(req.user._id);
+    return await applyLike(req, res, !alreadyLiked);
   } catch (error) {
     console.error("Toggle like error:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+/**
+ * Like a post. Idempotent.
+ * @param {Object} req - Request object
+ * @param {Object} res - Response object
+ */
+const likePost = async (req, res) => {
+  try {
+    return await applyLike(req, res, true);
+  } catch (error) {
+    console.error("Like post error:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+/**
+ * Remove a like from a post. Idempotent.
+ * @param {Object} req - Request object
+ * @param {Object} res - Response object
+ */
+const unlikePost = async (req, res) => {
+  try {
+    return await applyLike(req, res, false);
+  } catch (error) {
+    console.error("Unlike post error:", error);
     res.status(500).json({ message: "Server error" });
   }
 };
@@ -271,11 +273,11 @@ const toggleLike = async (req, res) => {
 const addComment = async (req, res) => {
   try {
     const { id } = req.params;
-    const { text } = req.body;
+    const text = cleanComment((req.body || {}).text);
 
     // Validate input
     if (!text) {
-      return res.status(400).json({ message: "Comment text is required" });
+      return res.status(400).json({ message: "Comment text is required (up to 1000 characters)" });
     }
 
     // Find post
@@ -302,14 +304,10 @@ const addComment = async (req, res) => {
       });
     }
 
-    // Get user data for the comment
-    const user = await User.findById(req.user._id);
-    const { password, ...userWithoutPassword } = user;
-
     res.status(201).json({
       comment: {
         ...comment,
-        user: userWithoutPassword,
+        user: publicUser(req.user),
       },
       message: "Comment added",
     });
@@ -327,11 +325,11 @@ const addComment = async (req, res) => {
 const updateComment = async (req, res) => {
   try {
     const { commentId } = req.params;
-    const { text } = req.body;
+    const text = cleanComment((req.body || {}).text);
 
     // Validate input
     if (!text) {
-      return res.status(400).json({ message: "Comment text is required" });
+      return res.status(400).json({ message: "Comment text is required (up to 1000 characters)" });
     }
 
     // Find comment
@@ -352,14 +350,10 @@ const updateComment = async (req, res) => {
     // Get updated comment
     const updatedComment = await Comment.findById(commentId);
 
-    // Get user data for the comment
-    const user = await User.findById(req.user._id);
-    const { password, ...userWithoutPassword } = user;
-
     res.json({
       comment: {
         ...updatedComment,
-        user: userWithoutPassword,
+        user: publicUser(req.user),
       },
       message: "Comment updated successfully",
     });
@@ -416,22 +410,13 @@ const getUserPosts = async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
-    // Remove password from user data
-    const { password, ...userWithoutPassword } = user;
-
     const posts = await Post.getUserPosts(userId);
-
-    // Add likes and comments data to each post
-    const postsWithCompleteData = await Promise.all(
-      posts.map(async (post) => {
-        return await populatePostData(post);
-      })
-    );
+    const shaped = await shapePosts(posts, { viewerId: viewerOf(req) });
 
     res.json({
-      user: userWithoutPassword,
-      posts: postsWithCompleteData,
-      postsCount: postsWithCompleteData.length,
+      user: userFor(user, viewerOf(req)),
+      posts: shaped,
+      postsCount: shaped.length,
     });
   } catch (error) {
     console.error("Get user posts error:", error);
@@ -446,6 +431,8 @@ module.exports = {
   updatePost,
   deletePost,
   toggleLike,
+  likePost,
+  unlikePost,
   addComment,
   updateComment,
   deleteComment,

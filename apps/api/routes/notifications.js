@@ -7,6 +7,10 @@ const catchAsync = require("../libs/catch-async");
 // Get all notifications
 router.get("/", auth, catchAsync(notificationController.getNotifications));
 
+// Unread count (for the navigation badge) and mark-all, declared before /:id routes
+router.get("/unread-count", auth, catchAsync(notificationController.getUnreadCount));
+router.post("/read-all", auth, catchAsync(notificationController.markAllAsRead));
+
 // Mark a notification as read
 router.patch("/:id/read", auth, catchAsync(notificationController.markAsRead));
 

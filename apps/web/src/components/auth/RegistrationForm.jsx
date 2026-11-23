@@ -1,150 +1,81 @@
-import Field from "../common/Field";
-
-import { LOGIN_ROUTE, REGISTER_ENDPOINT } from "../../consts";
-import { useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
-import { api } from "../../api/index";
-import { useDialog } from "../../hooks";
-import CreatedDialog from "../modals/CreatedDialog";
-import ToastDialog from "../modals/ToastDialog";
+import TextField from "../common/TextField";
+import PasswordStrengthIndicator from "../common/PasswordStrengthIndicator";
+import { api } from "../../api";
+import { getPasswordStrength } from "../../helpers";
+import { getErrorMessage } from "../../utils/getErrorMessage";
+import { LOGIN_ROUTE, REGISTER_ENDPOINT } from "../../consts";
 
 const RegistrationForm = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const [formError, setFormError] = useState("");
+
   const {
     register,
     handleSubmit,
-    formState: { errors },
-    setError,
+    watch,
+    formState: { errors, isSubmitting },
   } = useForm();
 
-  const [show, setShow] = useState(false);
-  const [authSuccess, setAuthSuccess] = useState(false);
-
-  const submitForm = async (formData) => {
+  const submit = async (values) => {
+    setFormError("");
     try {
-      let response = await api.post(REGISTER_ENDPOINT, formData);
-
-      if (response.status === 201) {
-        setAuthSuccess(true);
-        navigate(LOGIN_ROUTE);
-      }
-    } catch ({ response }) {
-      setError("root.random", {
-        type: "random",
-        message: response?.data?.message,
-      });
+      await api.post(REGISTER_ENDPOINT, { name: values.name.trim(), email: values.email.trim(), password: values.password });
+      // Keep where they were headed so logging in takes them back there
+      navigate(LOGIN_ROUTE, { replace: true, state: { ...location.state, notice: "Account created. Log in to get started." } });
+    } catch (error) {
+      setFormError(getErrorMessage(error, "Couldn't create your account. Please try again."));
     }
   };
 
-  useDialog({
-    trigger: authSuccess,
-    destination: null,
-    jsx: <CreatedDialog />,
-  });
-
-  useDialog({
-    trigger: errors?.root?.random?.message,
-    destination: null,
-    jsx: <ToastDialog message={errors?.root?.random?.message} type="error" />,
-  });
-
   return (
-    <form onSubmit={handleSubmit(submitForm)}>
-      <FieldWrapper>
-        <Field error={errors.email}>
-          <input
-            {...register("email", {
-              required: "Mobile Number or Email ID is Required",
-            })}
-            id="email"
-            type="text"
-            name="email"
-            className="form-input"
-            placeholder="Mobile Number or Email"
-            aria-label="Mobile Number or Email"
-          />
-        </Field>
-      </FieldWrapper>
-
-      <FieldWrapper>
-        <Field error={errors.name}>
-          <input
-            {...register("name", { required: "Name is Required" })}
-            id="name"
-            type="text"
-            name="name"
-            className="form-input"
-            placeholder="Full Name"
-            aria-label="Full Name"
-          />
-        </Field>
-      </FieldWrapper>
-
-      <FieldWrapper>
-        <Field>
-          <input
-            {...register("username")}
-            id="username"
-            type="text"
-            name="username"
-            className="form-input"
-            placeholder="Username"
-            aria-label="Username"
-          />
-        </Field>
-      </FieldWrapper>
-
-      <FieldWrapper className="mb-3">
-        <Field error={errors.password}>
-          <input
-            {...register("password", {
-              required: "Password is required",
-              minLength: {
-                value: 8,
-                message: "Your password must be at least 8 characters",
-              },
-            })}
-            id="password"
-            type={show ? "text" : "password"}
-            name="password"
-            className="form-input"
-            placeholder="Password"
-            aria-label="Password"
-          />
-          <button
-            onClick={() => setShow((prev) => !prev)}
-            type="button"
-            className="absolute inset-y-0 right-0 flex items-center px-3 text-gray-500 text-xs"
-          >
-            Show
-          </button>
-        </Field>
-      </FieldWrapper>
-
-      <div className="mb-2">
-        <button type="submit" className="signup-button">
-          Sign up
-        </button>
+    <form onSubmit={handleSubmit(submit)} noValidate className="flex flex-col gap-4">
+      <TextField
+        label="Name"
+        autoComplete="name"
+        error={errors.name}
+        {...register("name", { required: "Enter your name", validate: (v) => v.trim().length >= 2 || "Your name needs at least 2 characters" })}
+      />
+      <TextField
+        label="Email"
+        type="email"
+        autoComplete="email"
+        autoCapitalize="none"
+        error={errors.email}
+        {...register("email", {
+          required: "Enter your email",
+          pattern: { value: /^\S+@\S+\.\S+$/, message: "Enter a valid email address" },
+        })}
+      />
+      <div>
+        <TextField
+          label="Password"
+          type="password"
+          autoComplete="new-password"
+          error={errors.password}
+          hint="At least 8 characters."
+          {...register("password", {
+            required: "Choose a password",
+            minLength: { value: 8, message: "Your password must be at least 8 characters" },
+          })}
+        />
+        <PasswordStrengthIndicator strength={getPasswordStrength(watch("password") ?? "")} />
       </div>
 
-      <div className="or-separator">OR</div>
+      {formError && (
+        <p role="alert" className="rounded-xl bg-surface-2 px-3 py-2 text-sm text-danger">
+          {formError}
+        </p>
+      )}
 
-      <div className="mb-4">
-        <button type="submit" className="signup-button" disabled>
-          Sign up with Google
-        </button>
-      </div>
+      <button type="submit" className="btn btn-primary btn-block" disabled={isSubmitting} aria-busy={isSubmitting}>
+        {isSubmitting ? "Creating your account…" : "Sign up"}
+      </button>
     </form>
   );
 };
 
 export default RegistrationForm;
-
-const FieldWrapper = ({ children, className }) => {
-  return (
-    <div className={className ?? "mb-2"}>
-      <div className="relative">{children}</div>
-    </div>
-  );
-};

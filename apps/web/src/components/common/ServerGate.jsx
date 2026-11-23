@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Loader } from "../../utils/svgs";
+import Logo from "./Logo";
 
 const HEALTH_URL = `${import.meta.env.VITE_SERVER_BASE_URL}/health`;
 const SHOW_WAKING_AFTER_MS = 3000; // show the wake-up message if not healthy by then
@@ -88,12 +88,14 @@ const ServerGate = ({ children }) => {
   if (status === "checking") return null;
 
   return (
-    <div className="h-svh flex flex-col items-center justify-center gap-y-3 px-6 text-center">
+    <div className="flex min-h-dvh flex-col items-center justify-center gap-y-3 px-6 text-center" role="status" aria-live="polite">
       {status === "waking" ? (
         <>
-          <Loader />
+          <div className="animate-pulse">
+            <Logo decorative className="h-14" />
+          </div>
           <h1 className="text-lg font-semibold">Waking up the server…</h1>
-          <p className="text-sm text-gray-500 max-w-sm">
+          <p className="max-w-sm text-sm text-muted">
             This free-tier server sleeps when nobody is using it. It usually takes under a minute to wake up, and
             the app will continue on its own.
           </p>
@@ -101,10 +103,10 @@ const ServerGate = ({ children }) => {
       ) : (
         <>
           <h1 className="text-lg font-semibold">The server isn't responding</h1>
-          <p className="text-sm text-gray-500 max-w-sm">
+          <p className="max-w-sm text-sm text-muted">
             It may be down or still starting. Please try again in a moment.
           </p>
-          <button className="primary-button max-w-40" onClick={retry}>
+          <button className="btn btn-primary" onClick={retry}>
             Retry
           </button>
         </>

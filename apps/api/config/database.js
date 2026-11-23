@@ -54,6 +54,19 @@ const wrapCollection = (name) => {
     count: (query = {}) => col().countDocuments(query),
 
     /**
+     * Count matching documents grouped by one field, in a single query.
+     * @param {String} field - Field to group by
+     * @param {Object} query - Mongo query
+     * @returns {Object} Map of field value -> count (missing keys mean zero)
+     */
+    groupCount: async (field, query = {}) => {
+      const rows = await col()
+        .aggregate([{ $match: query }, { $group: { _id: "$" + field, count: { $sum: 1 } } }])
+        .toArray();
+      return Object.fromEntries(rows.map((row) => [row._id, row.count]));
+    },
+
+    /**
      * Insert a document. Assigns a string _id when none is given.
      * @returns {Object} The inserted document (including _id)
      */
@@ -96,6 +109,8 @@ const ensureIndexes = async () => {
     db.collection("users").createIndex({ email: 1 }, { unique: true }),
     db.collection("posts").createIndex({ userId: 1 }),
     db.collection("posts").createIndex({ createdAt: -1 }),
+    // Keyset pagination of the feed: newest first, ties broken by id
+    db.collection("posts").createIndex({ createdAt: -1, _id: -1 }),
     db.collection("comments").createIndex({ postId: 1 }),
     db.collection("notifications").createIndex({ userId: 1 }),
     db.collection("notifications").createIndex({ postId: 1 }),

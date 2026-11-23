@@ -2,17 +2,62 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" />
+    <!-- Apply the saved or system theme before first paint (no flash). Keep in sync with src/theme/theme.js -->
+    <script>
+      (function () {
+        try {
+          var pref = localStorage.getItem("pb:theme");
+          var dark = pref === "dark" || (pref !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.classList.toggle("dark", dark);
+          document.documentElement.style.colorScheme = dark ? "dark" : "light";
+          document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#101010" : "#ffffff");
+        } catch (e) {}
+      })();
+    </script>
+
+    <!-- Icons and installable-app metadata -->
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
     <!-- Satoshi Font -->
-    <link
-      href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap"
-      rel="stylesheet"
-    />
-    <title>Photo Booth</title>
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+    <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
+    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+
+    <!--
+      Default page tags, for crawlers and link previews that do not run JavaScript.
+      Everything between the seo markers is replaced: in the browser, each page declares
+      its own tags (src/seo/Seo.jsx), and for post and profile links the Netlify edge
+      function (netlify/edge-functions/link-preview.js) fills these in. __SITE_URL__ is
+      replaced at build time (see vite.config.js).
+    -->
+    <!--seo:start-->
+    <title>Photo Booth - Share your moments</title>
+    <meta name="description" content="Photo Booth is a place to share photos, like and reply to friends. Log in, sign up or try the demo." />
+    <link rel="canonical" href="__SITE_URL__/" />
+    <meta property="og:site_name" content="Photo Booth" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Photo Booth - Share your moments" />
+    <meta property="og:description" content="Photo Booth is a place to share photos, like and reply to friends. Log in, sign up or try the demo." />
+    <meta property="og:url" content="__SITE_URL__/" />
+    <meta property="og:image" content="__SITE_URL__/og-default.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Photo Booth: share your moments" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Photo Booth - Share your moments" />
+    <meta name="twitter:description" content="Photo Booth is a place to share photos, like and reply to friends. Log in, sign up or try the demo." />
+    <meta name="twitter:image" content="__SITE_URL__/og-default.png" />
+    <meta name="twitter:image:alt" content="Photo Booth: share your moments" />
+    <!--seo:end-->
   </head>
   <body>
     <div id="root"></div>
+    <noscript>Photo Booth needs JavaScript to run. Please turn it on and reload the page.</noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

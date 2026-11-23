@@ -52,6 +52,24 @@ class Notification {
   }
 
   /**
+   * Count a user's unread notifications
+   * @param {String} userId - User ID
+   * @returns {Number} Unread count
+   */
+  static async countUnread(userId) {
+    return await db.notifications.count({ userId, isRead: false });
+  }
+
+  /**
+   * Mark every notification of a user as read
+   * @param {String} userId - User ID
+   * @returns {Number} Number of matched records
+   */
+  static async markAllAsRead(userId) {
+    return await db.notifications.update({ userId, isRead: false }, { $set: { isRead: true } }, { multi: true });
+  }
+
+  /**
    * Delete every notification that refers to a post
    * @param {String} postId - Post ID
    * @returns {Number} Number of deleted records

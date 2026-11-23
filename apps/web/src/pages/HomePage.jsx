@@ -1,23 +1,18 @@
-import { usePost } from "../hooks";
-import PostsFeed from "../components/posts/PostsFeed";
-import Loading from "../components/common/Loading";
+import FeedList from "../components/feed/FeedList";
+import ComposerPrompt from "../components/composer/ComposerPrompt";
+import Seo from "../seo/Seo";
+import { SITE_URL } from "../seo/site";
+import { websiteJsonLd } from "../seo/seoCore";
 
-const HomePage = () => {
-  const { state } = usePost();
-
-  if (state?.loading) {
-    return <Loading text={"We are working..."} />;
-  }
-
-  return (
-    <HomeContainer>
-      <PostsFeed />
-    </HomeContainer>
-  );
-};
+const HomePage = () => (
+  <div className="column md:py-4">
+    <Seo path="/" jsonLd={websiteJsonLd(SITE_URL)} />
+    <h1 className="sr-only">Home</h1>
+    <div className="column-card min-h-[70dvh]">
+      <ComposerPrompt />
+      <FeedList />
+    </div>
+  </div>
+);
 
 export default HomePage;
-
-const HomeContainer = ({ children }) => {
-  return <div className="max-w-6xl mx-auto w-full py-10">{children}</div>;
-};

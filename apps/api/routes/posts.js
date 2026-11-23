@@ -1,6 +1,7 @@
 const express = require("express");
 const postController = require("../controllers/postController");
 const auth = require("../middleware/auth");
+const optionalAuth = require("../middleware/optionalAuth");
 const router = express.Router();
 
 const catchAsync = require("../libs/catch-async");
@@ -9,10 +10,10 @@ const catchAsync = require("../libs/catch-async");
 router.post("/", auth, catchAsync(postController.createPost));
 
 // Get all posts
-router.get("/", catchAsync(postController.getPosts));
+router.get("/", optionalAuth, catchAsync(postController.getPosts));
 
 // Get a single post
-router.get("/:id", catchAsync(postController.getPostById));
+router.get("/:id", optionalAuth, catchAsync(postController.getPostById));
 
 // Update a post
 router.patch("/:id", auth, catchAsync(postController.updatePost));
@@ -20,7 +21,9 @@ router.patch("/:id", auth, catchAsync(postController.updatePost));
 // Delete a post
 router.delete("/:id", auth, catchAsync(postController.deletePost));
 
-// Like/unlike a post
+// Like/unlike a post: PUT and DELETE are idempotent, POST toggles (older clients)
+router.put("/:id/like", auth, catchAsync(postController.likePost));
+router.delete("/:id/like", auth, catchAsync(postController.unlikePost));
 router.post("/:id/like", auth, catchAsync(postController.toggleLike));
 
 // Add a comment to a post
@@ -36,6 +39,6 @@ router.delete("/comment/:commentId", auth, catchAsync(postController.deleteComme
 router.get("/user/me", auth, catchAsync(postController.getUserPosts));
 
 // Get specific user's posts
-router.get("/user/:userId", catchAsync(postController.getUserPosts));
+router.get("/user/:userId", optionalAuth, catchAsync(postController.getUserPosts));
 
 module.exports = router;

@@ -1,5 +1,8 @@
 const User = require("../models/User");
 const Token = require("../models/Token");
+const bcrypt = require("bcrypt");
+const config = require("../config/env");
+const mailer = require("../libs/mailer");
 const { generateTokens, verifyRefreshToken } = require("../config/jwt");
 
 /**
@@ -89,78 +92,121 @@ const login = async (req, res) => {
   }
 };
 
+const RESET_REQUESTS_PER_HOUR = 3;
+const MIN_PASSWORD_LENGTH = 6;
+const RESET_REQUESTED_MESSAGE = "If that email is registered, a reset link is on its way";
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 /**
- * Handle forgot password request
+ * Handle forgot password request.
+ *
+ * Unknown emails, the demo account and over-limit accounts all get exactly
+ * the same answer as a successful request, after a short fixed wait standing
+ * in for the time sending takes, so the response never reveals whether an
+ * account exists. Only a provider failure for a real account differs (503),
+ * so users are not told an email is coming when it is not.
+ *
  * @param {Object} req - Request object
  * @param {Object} res - Response object
  */
 const forgotPassword = async (req, res) => {
   try {
-    const { email } = req.body;
+    const email = typeof req.body?.email === "string" ? req.body.email.trim() : "";
 
     // Validate input
     if (!email) {
       return res.status(400).json({ message: "Email is required" });
     }
 
-    // Find user
-    const user = await User.findByEmail(email);
-
-    // Always return the same response even if user doesn't exist (for security)
-    const message = "If that account exists, a reset token has been created";
-    if (!user) {
-      return res.json({ message });
+    // Not configured: the same for everyone, so it reveals nothing about accounts
+    if (!mailer.isAvailable()) {
+      return res.status(503).json({ message: "Password reset email is temporarily unavailable", code: "EMAIL_UNAVAILABLE" });
     }
 
-    // Generate reset token. It is stored in the database only and never
-    // logged; delivering it needs an email channel (not built yet).
-    await Token.createPasswordResetToken(user._id);
+    const user = await User.findByEmail(email);
+    const isDemo = user && (user.isDemo || (config.demo.email && user.email === config.demo.email));
+    const overLimit = user && !isDemo && (await Token.countRecentPasswordResets(user._id)) >= RESET_REQUESTS_PER_HOUR;
 
-    res.json({ message });
+    if (!user || isDemo || overLimit) {
+      await sleep(config.mail.timingPadMs);
+      return res.json({ message: RESET_REQUESTED_MESSAGE });
+    }
+
+    // The plain token exists only here and in the email; it is never logged
+    const token = await Token.createPasswordResetToken(user._id);
+    try {
+      await mailer.sendPasswordResetEmail({ to: user.email, name: user.name, token });
+    } catch (error) {
+      await Token.discardPasswordResetToken(token);
+      if (error.code === "EMAIL_UNAVAILABLE") {
+        return res.status(503).json({ message: "Password reset email is temporarily unavailable", code: "EMAIL_UNAVAILABLE" });
+      }
+      throw error;
+    }
+
+    res.json({ message: RESET_REQUESTED_MESSAGE });
   } catch (error) {
-    console.error("Forgot password error:", error);
+    console.error("Forgot password error:", error.message);
     res.status(500).json({ message: "Server error" });
   }
 };
 
 /**
- * Handle password reset
+ * Handle password reset: set a new password from an emailed token, then end
+ * every existing session of the account.
  * @param {Object} req - Request object
  * @param {Object} res - Response object
  */
 const resetPassword = async (req, res) => {
   try {
-    const { token, newPassword } = req.body;
+    const { token, newPassword } = req.body || {};
 
     // Validate input
-    if (!token || !newPassword) {
+    if (typeof token !== "string" || typeof newPassword !== "string" || !token || !newPassword) {
       return res.status(400).json({ message: "Token and new password are required" });
     }
 
+    if (newPassword.length < MIN_PASSWORD_LENGTH) {
+      return res.status(400).json({ message: `New password must be at least ${MIN_PASSWORD_LENGTH} characters long` });
+    }
+
     // Verify token
-    const tokenDoc = await Token.verifyPasswordResetToken(token);
+    let tokenDoc;
+    try {
+      tokenDoc = await Token.verifyPasswordResetToken(token);
+    } catch (error) {
+      if (error.code === "INVALID_RESET_TOKEN") {
+        return res.status(400).json({ message: error.message, code: error.code });
+      }
+      throw error;
+    }
 
     // Find user
     const user = await User.findById(tokenDoc.userId);
 
     if (!user) {
-      return res.status(404).json({ message: "User not found" });
+      return res.status(400).json({ message: "This reset link is no longer valid", code: "INVALID_RESET_TOKEN" });
     }
 
-    // Hash new password
-    const salt = await require("bcrypt").genSalt(10);
-    const hashedPassword = await require("bcrypt").hash(newPassword, salt);
+    // The shared demo account's password must stay the same for everyone
+    if (user.isDemo) {
+      return res.status(403).json({ message: "The demo account's password can't be changed", code: "DEMO_READ_ONLY" });
+    }
 
-    // Update user password
+    // Hash new password and save it
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(newPassword, salt);
     await User.update(user._id, { password: hashedPassword });
 
-    // Delete used token
-    await Token.deleteToken(token);
+    // The link is single-use, and every session that existed before is ended
+    await Token.deletePasswordResetTokensForUser(user._id);
+    await Token.deleteRefreshTokensForUser(user._id);
 
     res.json({ message: "Password updated successfully" });
   } catch (error) {
-    console.error("Reset password error:", error);
-    res.status(400).json({ message: error.message });
+    console.error("Reset password error:", error.message);
+    res.status(500).json({ message: "Server error" });
   }
 };
 

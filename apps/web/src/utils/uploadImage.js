@@ -25,7 +25,7 @@ export const validateImage = (file) => {
  * @param {import("axios").AxiosInstance} api - Authenticated API client
  * @param {File} file - Image picked by the user
  * @param {"post"|"avatar"} kind - What the image is for
- * @returns {Promise<{url: string, publicId: string}>}
+ * @returns {Promise<{url: string, publicId: string, width?: number, height?: number}>}
  */
 export const uploadImage = async (api, file, kind) => {
   const problem = validateImage(file);
@@ -49,5 +49,6 @@ export const uploadImage = async (api, file, kind) => {
     throw new Error(result?.error?.message || "Image upload failed");
   }
 
-  return { url: result.secure_url, publicId: result.public_id };
+  // Cloudinary reports the size; sending it lets the feed reserve the right space before the image loads
+  return { url: result.secure_url, publicId: result.public_id, width: result.width, height: result.height };
 };

@@ -1,30 +1,34 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import AuthLayout from "../components/auth/AuthLayout";
 import LoginForm from "../components/auth/LoginForm";
-import PhotoBoothLogo from "../assets/logo.svg";
 import { REGISTER_ROUTE } from "../consts";
+import { fromLocation } from "../utils/returnTo";
 
 const LoginPage = () => {
+  const location = useLocation();
+  const notice = location.state?.notice; // e.g. "Password updated" after a reset
+
   return (
-    <div className="min-h-screen flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-      <div className="login-container rounded-md">
-        <div className="flex justify-center mb-8">
-          <img src={PhotoBoothLogo} alt="PhotoBooth" className="h-[51px]" />
-        </div>
-
-        <div className="bg-white p-6 border border-gray-300 mb-3 rounded-md">
-          <LoginForm />
-        </div>
-
-        <div className="bg-white p-6 border border-gray-300 text-center ">
-          <p className="text-sm">
-            Don't have an account?{" "}
-            <Link to={REGISTER_ROUTE} className="text-blue-500 font-semibold">
-              Sign up
-            </Link>
-          </p>
-        </div>
-      </div>
-    </div>
+    <AuthLayout
+      title="Log in"
+      seoTitle="Log in"
+      subtitle="Welcome back. Share and see photos from people you like."
+      footer={
+        <>
+          Don't have an account?{" "}
+          <Link to={REGISTER_ROUTE} state={fromLocation(location)} className="font-semibold text-accent-ink hover:underline">
+            Sign up
+          </Link>
+        </>
+      }
+    >
+      {notice && (
+        <p role="status" className="mb-4 rounded-xl bg-surface-2 px-3 py-2 text-sm font-medium">
+          {notice}
+        </p>
+      )}
+      <LoginForm />
+    </AuthLayout>
   );
 };
 

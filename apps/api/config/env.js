@@ -65,6 +65,22 @@ const config = {
     email: process.env.DEMO_EMAIL,
     password: process.env.DEMO_PASSWORD,
   },
+
+  // Outgoing email (password reset). All optional: without SMTP settings the
+  // reset request answers "email unavailable" in production, and prints the
+  // link to the console in development.
+  mail: {
+    host: (process.env.SMTP_HOST || "").trim(),
+    port: Number(process.env.SMTP_PORT) || 587,
+    user: (process.env.SMTP_USER || "").trim(),
+    pass: process.env.SMTP_PASS || "",
+    from: (process.env.MAIL_FROM || "").trim(),
+    // Address of the deployed web app, used to build the reset link
+    webAppUrl: (process.env.WEB_APP_URL || (isProduction ? "" : "http://localhost:5173")).trim().replace(/\/+$/, ""),
+    // Requests that send nothing wait this long, so response time does not
+    // reveal whether an email is registered. Tests set it to 0.
+    timingPadMs: process.env.RESET_TIMING_PAD_MS !== undefined ? Number(process.env.RESET_TIMING_PAD_MS) : 600,
+  },
 };
 
 module.exports = config;

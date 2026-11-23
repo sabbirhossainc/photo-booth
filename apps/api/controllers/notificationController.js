@@ -1,5 +1,6 @@
 const Notification = require('../models/Notification');
 const User = require('../models/User');
+const { publicUser } = require('../libs/serializers');
 
 /**
  * Get all notifications for the current user
@@ -13,7 +14,7 @@ const getNotifications = async (req, res) => {
     // Get user data for each notification
     const notificationsWithUserData = await Promise.all(notifications.map(async (notification) => {
       const user = await User.findById(notification.fromUserId);
-      const { password, ...userWithoutPassword } = user || { name: 'Unknown', avatar: null };
+      const userWithoutPassword = publicUser(user);
       return {
         ...notification,
         fromUser: userWithoutPassword
@@ -73,8 +74,40 @@ const markAsUnread = async (req, res) => {
   }
 };
 
+/**
+ * Count the current user's unread notifications
+ * @param {Object} req - Request object
+ * @param {Object} res - Response object
+ */
+const getUnreadCount = async (req, res) => {
+  try {
+    const count = await Notification.countUnread(req.user._id);
+    res.json({ count });
+  } catch (error) {
+    console.error('Unread count error:', error);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
+
+/**
+ * Mark every notification of the current user as read
+ * @param {Object} req - Request object
+ * @param {Object} res - Response object
+ */
+const markAllAsRead = async (req, res) => {
+  try {
+    await Notification.markAllAsRead(req.user._id);
+    res.json({ message: 'All notifications marked as read' });
+  } catch (error) {
+    console.error('Mark all as read error:', error);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
+
 module.exports = {
   getNotifications,
+  getUnreadCount,
+  markAllAsRead,
   markAsRead,
   markAsUnread
 };

@@ -1,0 +1,11 @@
+# Photo Booth: public pages (home, posts, profiles, log in, sign up) may be crawled;
+# pages that only make sense when signed in, and one-time links, may not.
+User-agent: *
+Allow: /
+Disallow: /edit-profile
+Disallow: /notification
+Disallow: /create-post
+Disallow: /reset-password
+Disallow: /forgot-password
+
+Sitemap: https://photobooth-hub.netlify.app/sitemap.xml

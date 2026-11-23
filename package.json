@@ -11,7 +11,8 @@
     "dev:api": "npm run dev -w apps/api",
     "build": "npm run build -w apps/web",
     "lint": "npm run lint --workspaces --if-present",
-    "seed": "npm run seed -w apps/api"
+    "seed": "npm run seed -w apps/api",
+    "test": "npm run test --workspaces --if-present"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

@@ -73,6 +73,16 @@ class User {
   }
   
   /**
+   * Find many users in one query
+   * @param {String[]} ids - User IDs
+   * @returns {Object[]} Found users (missing ids are simply absent)
+   */
+  static async findByIds(ids) {
+    if (!ids.length) return [];
+    return await db.users.find({ _id: { $in: ids } });
+  }
+
+  /**
    * Update user profile
    * @param {String} id - User ID
    * @param {Object} updateData - Data to update

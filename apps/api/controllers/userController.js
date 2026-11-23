@@ -2,6 +2,7 @@ const User = require("../models/User");
 const Poke = require("../models/Poke");
 const Notification = require("../models/Notification");
 const media = require("../config/media");
+const { userFor } = require("../libs/serializers");
 
 /**
  * Get current user profile
@@ -195,10 +196,8 @@ const getUserById = async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
-    // Remove password from user object
-    const { password, ...userWithoutPassword } = user;
-
-    res.json(userWithoutPassword);
+    // Anyone can read a profile; only the owner also sees their email
+    res.json(userFor(user, req.user ? req.user._id : null));
   } catch (error) {
     console.error("Get user by ID error:", error);
     res.status(500).json({ message: "Server error" });

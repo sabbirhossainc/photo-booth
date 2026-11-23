@@ -20,6 +20,12 @@ class Post {
       updatedAt: new Date(),
     };
 
+    // Optional image size, so clients can reserve space before the image loads
+    if (Number.isInteger(postData.width) && Number.isInteger(postData.height)) {
+      post.width = postData.width;
+      post.height = postData.height;
+    }
+
     return await db.posts.insert(post);
   }
 
@@ -34,6 +40,26 @@ class Post {
     const posts = await db.posts.findWithSort({}, { createdAt: -1 }, skip, limit);
 
     return posts;
+  }
+
+  /**
+   * Find one page of posts with keyset pagination: newest first, strictly
+   * older than the cursor. Stable while new posts are published.
+   * @param {Object} options
+   * @param {Number} options.limit - Page size
+   * @param {{createdAt: Date, id: String}|null} options.before - Cursor (last post of the previous page)
+   * @returns {Array} Posts
+   */
+  static async findPage({ limit = 10, before = null } = {}) {
+    const query = before
+      ? {
+          $or: [
+            { createdAt: { $lt: before.createdAt } },
+            { createdAt: before.createdAt, _id: { $lt: before.id } },
+          ],
+        }
+      : {};
+    return await db.posts.find(query, { sort: { createdAt: -1, _id: -1 }, limit });
   }
 
   /**
@@ -92,6 +118,27 @@ class Post {
       await db.posts.update({ _id: id }, { $addToSet: { likes: userId }, $set: { updatedAt: new Date() } });
       return { liked: true };
     }
+  }
+
+  /**
+   * Set a like to an explicit state. Idempotent: repeating it changes nothing.
+   * @param {String} id - Post ID
+   * @param {String} userId - User ID
+   * @param {Boolean} liked - Desired state
+   * @returns {Object} { changed } whether the stored state actually changed
+   */
+  static async setLike(id, userId, liked) {
+    const post = await db.posts.findOne({ _id: id });
+    if (!post) {
+      throw new Error("Post not found");
+    }
+    const alreadyLiked = (post.likes || []).includes(userId);
+    if (alreadyLiked === liked) {
+      return { changed: false };
+    }
+    const update = liked ? { $addToSet: { likes: userId } } : { $pull: { likes: userId } };
+    await db.posts.update({ _id: id }, update);
+    return { changed: true };
   }
 
   /**

@@ -1,164 +1,44 @@
-import Field from "../components/common/Field";
-
-import { Link } from "react-router-dom";
-import { actions } from "../actions";
-import { useForm } from "react-hook-form";
-import { useAuth, useAxios, useDialog, useProfile } from "../hooks";
-import { CURRENT_USER_ENDPOINT } from "../consts";
-import { saveToLocalStorage } from "../helpers/localStorage";
-import { ArrowIcon } from "../utils/svgs";
-import PasswordReset from "../components/profile/PasswordReset";
-import ProfileEditHeader from "../components/profile/ProfileEditHeader";
-import Loading from "../components/common/Loading";
-import ToastDialog from "../components/modals/ToastDialog";
+import { useNavigate } from "react-router-dom";
+import AvatarEditor from "../components/profile/AvatarEditor";
+import ProfileForm from "../components/profile/ProfileForm";
+import PasswordForm from "../components/profile/PasswordForm";
+import { BackIcon } from "../components/ui/icons";
+import { useAuth } from "../hooks/useAuth";
+import Seo from "../seo/Seo";
+import { PROFILE_ROUTE } from "../consts";
 
 const ProfileEditPage = () => {
-  const { state, dispatch } = useProfile();
-  const { auth, setAuth } = useAuth();
-  const { api } = useAxios();
-
-  const { bio, website, gender } = auth?.user || {};
-
-  const {
-    register,
-    watch,
-    handleSubmit,
-    formState: { isSubmitting },
-  } = useForm({ defaultValues: { website, bio, gender } });
-
-  const bioWatch = watch("bio");
-
-  const handleEdit = async (formData) => {
-    dispatch({ type: actions.profile.DATA_FETCHING });
-
-    try {
-      const response = await api.patch(CURRENT_USER_ENDPOINT, formData);
-
-      if (response.status === 200) {
-        dispatch({
-          type: actions.profile.DATA_FETCHED,
-          data: response.data,
-          success: response?.data?.message || 'Profile edit Successful',
-        });
-        setAuth((prev) => {
-          const updatedAuth = { ...prev, user: response.data };
-          saveToLocalStorage("auth:cred", updatedAuth);
-          return updatedAuth;
-        });
-      }
-    } catch ({ response }) {
-      dispatch({
-        type: actions.profile.DATA_FETCH_ERROR,
-        error: response?.data?.message,
-      });
-    }
+  const navigate = useNavigate();
+  const { auth } = useAuth();
+  const back = () => {
+    if (window.history.state?.idx > 0) navigate(-1);
+    else navigate(`${PROFILE_ROUTE}/${auth?.user?._id}`);
   };
 
-  useDialog({
-    trigger: state?.error,
-    destination: null,
-    jsx: <ToastDialog message={state?.error} type="error" />,
-  });
-
-  useDialog({
-    trigger: state?.success,
-    destination: null,
-    jsx: <ToastDialog message={state?.success} type="success" />,
-  });
-
-  if (state?.loading) {
-    return <Loading text={"Fetching your Profile data..."} />;
-  }
-
   return (
-    <div className="edit-container">
-      <h1 className="text-2xl font-bold mb-8">Edit profile</h1>
-
-      <ProfileEditHeader />
-
-      <form onSubmit={handleSubmit(handleEdit)}>
-        <FieldWrapper>
-          <Field className="block mb-2 font-medium" label="Website">
-            <input
-              {...register("website")}
-              id="website"
-              type="text"
-              name="website"
-              className="form-input mb-2"
-            />
-          </Field>
-          <p className="text-gray-500 text-xs">
-            Editing your links is only available on mobile. Visit the PhotoBooth
-            app and edit your profile to change the websites in your bio.
-          </p>
-        </FieldWrapper>
-
-        <FieldWrapper>
-          <Field className="block mb-2 font-medium" label="Bio">
-            <textarea
-              maxLength={150}
-              className="form-input resize-none h-24 mb-1"
-              {...register("bio")}
-            />
-          </Field>
-          <div className="flex justify-end">
-            <span className="text-gray-500 text-xs">
-              {bioWatch?.length} / 150
-            </span>
-          </div>
-        </FieldWrapper>
-
-        <FieldWrapper>
-          <Field className="block mb-2 font-medium" label="Gender">
-            <select
-              className="form-input appearance-none pr-8"
-              {...register("gender")}
-            >
-              <option>Male</option>
-              <option>Female</option>
-              <option>Prefer not to say</option>
-              <option>Custom</option>
-            </select>
-            <div className="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
-              <ArrowIcon className="w-4 h-4 text-gray-400" />
-            </div>
-          </Field>
-          <p className="text-gray-500 text-xs mt-2">
-            This won't be part of your public profile.
-          </p>
-        </FieldWrapper>
-
-        <FieldWrapper>
-          <PasswordReset />
-          <div className="mb-6">
-            <p className="text-gray-500 text-sm">
-              Certain profile info, like your name, bio and links, is visible to
-              everyone.
-              <Link to="#" className="text-blue-500">
-                See what profile info is visible
-              </Link>
-            </p>
-          </div>
-        </FieldWrapper>
-
-        <div className="flex justify-end">
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="bg-blue-100 text-blue-500 px-6 py-2 rounded-md text-sm font-medium hover:bg-blue-200 transition"
-          >
-            {state?.loading ? "Submitting" : "Submit"}
+    <div className="column md:py-4">
+      <Seo title="Edit profile" noindex />
+      <div className="column-card pb-8">
+        <div className="flex h-12 items-center gap-1 border-b border-line px-2">
+          <button type="button" onClick={back} className="tap press" aria-label="Back">
+            <BackIcon />
           </button>
+          <h1 className="text-base font-bold">Edit profile</h1>
         </div>
-      </form>
+
+        <div className="flex flex-col gap-8 px-5 pt-6">
+          <AvatarEditor />
+          <ProfileForm />
+          <section aria-labelledby="password-heading" className="border-t border-line pt-6">
+            <h2 id="password-heading" className="mb-4 text-lg font-bold">
+              Change password
+            </h2>
+            <PasswordForm />
+          </section>
+        </div>
+      </div>
     </div>
   );
 };
 
 export default ProfileEditPage;
-
-const FieldWrapper = ({ children }) => {
-  return (
-    <div className="relative bg-white rounded-lg p-6 mb-6">{children}</div>
-  );
-};

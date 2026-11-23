@@ -1,36 +1,28 @@
-import LeftSide from "../components/posts/_create_post/LeftSide";
-import RightSIde from "../components/posts/_create_post/RightSIde";
-import PostCreateHeader from "../components/posts/_create_post/PostCreateHeader";
-import { useDialog, usePost } from "../hooks";
-import ToastDialog from "../components/modals/ToastDialog";
+import { useNavigate } from "react-router-dom";
+import ComposerForm from "../components/composer/ComposerForm";
+import { BackIcon } from "../components/ui/icons";
+import Seo from "../seo/Seo";
+import { HOME_ROUTE } from "../consts";
 
+/** The composer as a normal page, for when /create-post is opened directly. */
 const PostCreatePage = () => {
-  const { state } = usePost();
-
-  useDialog({
-    trigger: state?.error,
-    destination: null,
-    jsx: <ToastDialog message={state?.error} type="error" />,
-  });
-
-  useDialog({
-    trigger: state?.success,
-    destination: null,
-    jsx: <ToastDialog message={state?.success} type="success" />,
-  });
-
-  if (state?.loading) {
-    return <Loading text={"We are working..."} />;
-  }
+  const navigate = useNavigate();
 
   return (
-    <>
-      <PostCreateHeader />
-      <div className="upload-container flex flex-col md:flex-row">
-        <LeftSide />
-        <RightSIde />
+    <div className="column md:py-4">
+      <Seo title="New post" noindex />
+      <div className="column-card min-h-[60dvh]">
+        <div className="flex h-12 items-center gap-1 border-b border-line px-2">
+          <button type="button" onClick={() => navigate(HOME_ROUTE, { viewTransition: true })} className="tap press" aria-label="Back to the feed">
+            <BackIcon />
+          </button>
+          <h1 className="text-base font-bold">New post</h1>
+        </div>
+        <div className="pt-3">
+          <ComposerForm onDone={() => navigate(HOME_ROUTE, { viewTransition: true })} />
+        </div>
       </div>
-    </>
+    </div>
   );
 };
 

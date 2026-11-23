@@ -1,5 +1,9 @@
 # Photo Booth: Codebase Exploration
 
+> **Historical.** These findings describe the app as it was on 2026-11-22. The loading, toast, liked-state and
+> routing problems below were fixed by the `modernize-threads-ui-and-actions` change; the shared `loading` flag, the
+> post reducer and `useDialog` no longer exist. See the README for how the web app works now.
+
 Findings from a full read-through of the frontend (`src/`) and the backend (`backend/`) on 2026-11-22.
 Nothing was changed while exploring.
 

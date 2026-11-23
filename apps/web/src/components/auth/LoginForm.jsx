@@ -1,147 +1,106 @@
-import Field from "../common/Field";
-import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
-import { useAuth } from "../../hooks/useAuth";
-
-import { api } from "../../api/index";
 import { useState } from "react";
-import { DEMO_LOGIN_ENDPOINT, HOME_ROUTE, LOGIN_ENDPOINT, PROFILE_EDIT_ROUTE } from "../../consts";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useForm } from "react-hook-form";
+import TextField from "../common/TextField";
+import { api } from "../../api";
+import { useAuth } from "../../hooks/useAuth";
+import { useToast } from "../../hooks/useToast";
 import { saveToLocalStorage } from "../../helpers/localStorage";
-import { useDialog } from "../../hooks";
-import SuccessDialog from "../modals/SuccessDialog";
-import ToastDialog from "../modals/ToastDialog";
+import { getErrorMessage } from "../../utils/getErrorMessage";
+import { fromLocation, getReturnPath } from "../../utils/returnTo";
+import { DEMO_LOGIN_ENDPOINT, FORGOT_PASSWORD_ROUTE, LOGIN_ENDPOINT } from "../../consts";
 
+/**
+ * Log in with email and password, or with one click as the demo user. On
+ * success the user goes back to the page they were on (or the feed).
+ */
 const LoginForm = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { setAuth } = useAuth();
+  const toast = useToast();
+  const [demoBusy, setDemoBusy] = useState(false);
+  const [formError, setFormError] = useState("");
 
   const {
     register,
     handleSubmit,
-    formState: { errors },
-    setError,
+    formState: { errors, isSubmitting },
   } = useForm();
 
-  const [show, setShow] = useState(false);
+  const finish = (session) => {
+    saveToLocalStorage("auth:cred", session);
+    setAuth(session);
+    navigate(getReturnPath(location), { replace: true });
+  };
 
-  const [loginSuccess, setLoginSuccess] = useState(false);
-  const [demoLoading, setDemoLoading] = useState(false);
+  const submit = async (values) => {
+    setFormError("");
+    try {
+      const { data } = await api.post(LOGIN_ENDPOINT, values);
+      if (data?.accessToken) finish(data);
+    } catch (error) {
+      setFormError(getErrorMessage(error, "Couldn't log you in. Please try again."));
+    }
+  };
 
-  // One click: log in as the shared demo account and go to the feed
   const tryDemo = async () => {
-    setDemoLoading(true);
+    setDemoBusy(true);
+    setFormError("");
     try {
-      const response = await api.post(DEMO_LOGIN_ENDPOINT);
-      setAuth(response.data);
-      saveToLocalStorage("auth:cred", response.data);
-      navigate(HOME_ROUTE);
-    } catch ({ response }) {
-      setError("root.random", {
-        type: "random",
-        message: response?.data?.message || "The demo is unavailable right now",
-      });
-    } finally {
-      setDemoLoading(false);
+      const { data } = await api.post(DEMO_LOGIN_ENDPOINT);
+      finish(data);
+    } catch (error) {
+      toast.error(getErrorMessage(error, "The demo is unavailable right now."));
+      setDemoBusy(false);
     }
   };
 
-  const submitForm = async (formData) => {
-    try {
-      const response = await api.post(LOGIN_ENDPOINT, formData);
-
-      if (response.status === 200) {
-        const { accessToken } = response.data;
-        if (accessToken) {
-          setLoginSuccess(true);
-          setAuth(response.data);
-          saveToLocalStorage("auth:cred", response.data);
-          navigate(PROFILE_EDIT_ROUTE);
-        }
-      }
-    } catch ({ response }) {
-      setError("root.random", {
-        type: "random",
-        message: response?.data?.message,
-      });
-    }
-  };
-
-  useDialog({
-    trigger: loginSuccess,
-    destination: null,
-    jsx: <SuccessDialog text={"Wellcome Back"} />,
-  });
-
-  useDialog({
-    trigger: errors?.root?.random?.message,
-    destination: null,
-    jsx: <ToastDialog message={errors?.root?.random?.message} type="error" />,
-  });
+  const busy = isSubmitting || demoBusy;
 
   return (
-    <form onSubmit={handleSubmit(submitForm)}>
-      <FieldWrapper>
-        <Field error={errors.email}>
-          <input
-            {...register("email", {
-              required: "Phone number, username, or email is Required",
-            })}
-            id="email"
-            type="text"
-            name="email"
-            className="form-input"
-            placeholder="Phone number, username, or email"
-            aria-label="Phone number, username, or email"
-          />
-        </Field>
-      </FieldWrapper>
+    <form onSubmit={handleSubmit(submit)} noValidate className="flex flex-col gap-4">
+      <TextField
+        label="Email"
+        type="email"
+        autoComplete="email"
+        autoCapitalize="none"
+        error={errors.email}
+        {...register("email", { required: "Enter your email" })}
+      />
 
-      <FieldWrapper>
-        <Field error={errors.password}>
-          <input
-            {...register("password", {
-              required: "Password is required",
-            })}
-            id="password"
-            type={show ? "text" : "password"}
-            name="password"
-            className="form-input"
-            placeholder="Password"
-            aria-label="Password"
-          />
-          <button
-            onClick={() => setShow((prev) => !prev)}
-            type="button"
-            className="absolute inset-y-0 right-0 flex items-center px-3 text-gray-500 text-xs"
-          >
-            Show
-          </button>
-        </Field>
-      </FieldWrapper>
-
-      <div className="mb-4">
-        <button type="submit" className="login-button">
-          Log in
-        </button>
+      <div>
+        <TextField
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          error={errors.password}
+          {...register("password", { required: "Enter your password" })}
+        />
+        <div className="mt-2 text-right">
+          <Link to={FORGOT_PASSWORD_ROUTE} state={fromLocation(location)} className="text-sm font-semibold text-accent-ink hover:underline">
+            Forgot password?
+          </Link>
+        </div>
       </div>
 
-      <div className="or-separator">OR</div>
+      {formError && (
+        <p role="alert" className="rounded-xl bg-surface-2 px-3 py-2 text-sm text-danger">
+          {formError}
+        </p>
+      )}
 
-      <div className="mb-4">
-        <button type="button" className="login-button" onClick={tryDemo} disabled={demoLoading}>
-          {demoLoading ? "Opening the demo..." : "Try the demo"}
-        </button>
-      </div>
+      <button type="submit" className="btn btn-primary btn-block" disabled={busy} aria-busy={isSubmitting}>
+        {isSubmitting ? "Logging in…" : "Log in"}
+      </button>
+
+      <div className="or-separator !my-1">or</div>
+
+      <button type="button" className="btn btn-block" onClick={tryDemo} disabled={busy} aria-busy={demoBusy}>
+        {demoBusy ? "Opening the demo…" : "Try the demo"}
+      </button>
     </form>
   );
 };
 
 export default LoginForm;
-
-const FieldWrapper = ({ children, className }) => {
-  return (
-    <div className={className ?? "mb-3"}>
-      <div className="relative">{children}</div>
-    </div>
-  );
-};

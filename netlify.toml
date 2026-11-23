@@ -13,7 +13,7 @@
   # "Trigger deploy" after changing an environment variable) always builds.
   ignore = """
     if [ "$CACHED_COMMIT_REF" = "$COMMIT_REF" ]; then exit 1; fi
-    git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- apps/web package.json package-lock.json netlify.toml
+    git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- apps/web netlify package.json package-lock.json netlify.toml
   """
 
 [build.environment]
@@ -28,3 +28,53 @@
   from = "/*"
   to = "/index.html"
   status = 200
+
+# Edge functions (netlify/edge-functions): link previews for post and profile URLs,
+# and /sitemap.xml. Their paths are declared inside each function. They read the API
+# address from the API_BASE_URL site environment variable (Site configuration ->
+# Environment variables); if it is not set they use the production API below.
+# Build-time variables in this file are NOT visible to edge functions.
+
+# Security headers for every page
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+# Built files have a hash in their name, so they can be cached for a year
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Pages that only make sense when signed in must not appear in search results
+[[headers]]
+  for = "/edit-profile"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/notification"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/create-post"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/forgot-password"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+# The reset page is reached from a one-time emailed link: keep it out of search and send no Referer
+[[headers]]
+  for = "/reset-password"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Referrer-Policy = "no-referrer"
+    Cache-Control = "no-store"

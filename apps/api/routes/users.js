@@ -1,6 +1,7 @@
 const express = require("express");
 const userController = require("../controllers/userController");
 const auth = require("../middleware/auth");
+const optionalAuth = require("../middleware/optionalAuth");
 const catchAsync = require("../libs/catch-async");
 const router = express.Router();
 
@@ -8,7 +9,7 @@ const router = express.Router();
 router.get("/me", auth, catchAsync(userController.getMe));
 
 // Get user profile by ID
-router.get("/:id", catchAsync(userController.getUserById));
+router.get("/:id", optionalAuth, catchAsync(userController.getUserById));
 
 // Update user profile
 router.patch("/me", auth, catchAsync(userController.updateMe));

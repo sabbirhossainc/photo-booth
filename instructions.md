@@ -222,6 +222,53 @@ change with `/openspec-archive-change deploy-free-tier-stack`.
 
 ---
 
+## Step 8: Turn on password-reset emails (SMTP)
+
+The "Forgot password?" feature emails a one-hour, single-use link. The API sends it over SMTP, so it needs an email
+account. This guide uses **Brevo** (free: about 300 emails a day, no card, and no domain of your own needed). Any other
+SMTP service works the same way. Until you finish this step the API answers reset requests with "email temporarily
+unavailable" and the app shows that message; nothing else breaks.
+
+> Dashboard labels change from time to time. If a menu name below differs, look for the nearest match.
+
+1. Sign up at **brevo.com** and finish the account setup.
+2. **Verify a sender address.** Open **Senders, Domains & Dedicated IPs → Senders → Add a sender**, enter a name
+   (for example `Photo Booth`) and an email address you own, then click the confirmation link Brevo emails to it.
+   - Brevo will only send from verified senders. Mail from a free address like Gmail often lands in spam, but it works
+     for a portfolio project. A custom domain with SPF/DKIM is better if you ever add one.
+3. **Get the SMTP credentials.** Open your account menu → **SMTP & API → SMTP** tab. Note:
+   - **SMTP server**: `smtp-relay.brevo.com`
+   - **Port**: `587`
+   - **Login**: shown on that page (it looks like `xxxxxx@smtp-brevo.com`; it is **not** your account email)
+   - **Password**: click **Generate a new SMTP key**, name it `photobooth`, and copy the key now (it is shown once).
+4. On Render, open your API service → **Environment** and add:
+
+   | Key | Value |
+   |---|---|
+   | `SMTP_HOST` | `smtp-relay.brevo.com` |
+   | `SMTP_PORT` | `587` |
+   | `SMTP_USER` | the SMTP **Login** from step 3 |
+   | `SMTP_PASS` | the SMTP key from step 3 |
+   | `MAIL_FROM` | `Photo Booth <your-verified-sender@example.com>` (the address verified in step 2) |
+   | `WEB_APP_URL` | `https://photobooth-hub.netlify.app` (your Netlify address, no trailing slash) |
+
+   Save. Render redeploys by itself.
+5. **Check it** (use a throwaway account, not the demo account; the demo account never receives reset emails):
+   1. Sign up with an email address you can read.
+   2. Log out, press **Forgot password?** on the login page and submit that email.
+   3. The screen says "If that email is registered, a reset link is on its way". The email arrives within a minute
+      (check spam the first time). Its button opens `…/reset-password#token=…`.
+   4. Choose a new password. You land on the login page with a "Password updated" message, and the new password works.
+   5. Open the same link again: it says the link is no longer valid.
+6. **Testing locally:** put the same `SMTP_*`, `MAIL_FROM` settings in `apps/api/.env` and set
+   `WEB_APP_URL=http://localhost:5173`. If you leave `SMTP_*` empty (and `NODE_ENV` is not `production`), the API
+   prints the reset link in its console instead of sending an email, which is enough to test the flow.
+
+Keep the SMTP key secret like the other secrets. If it leaks, delete it in Brevo (SMTP & API → SMTP keys), generate a new
+one and update `SMTP_PASS` on Render.
+
+---
+
 ## Ongoing upkeep
 
 | When | What |
@@ -230,7 +277,8 @@ change with `/openspec-archive-change deploy-free-tier-stack`.
 | Monthly | Check the free-tier usage pages: Netlify (300 credits, hard cap), Render, Cloudinary (about 25 credits) and Atlas |
 | A secret may have leaked | Generate a new one, update it on Render (and in `apps/api/.env` if it's Atlas or Cloudinary), then redeploy |
 | You changed the API address | Update `VITE_SERVER_BASE_URL` on Netlify and redeploy |
-| You changed the site address | Update `CORS_ORIGINS` on Render |
+| You changed the site address | Update `CORS_ORIGINS` and `WEB_APP_URL` on Render |
+| The SMTP key leaked or expired | Generate a new key in Brevo and update `SMTP_PASS` on Render (Step 8) |
 
 ## If something goes wrong
 
@@ -243,3 +291,5 @@ change with `/openspec-archive-change deploy-free-tier-stack`.
 | "The demo account is not set up yet" | Run the Step 4 seed against `photobooth` |
 | Refreshing a page gives a Netlify 404 | `netlify.toml` wasn't picked up: check the base directory is empty |
 | Wake-up screen every time | The API is asleep. Check the cron-job.org job (Step 6) |
+| Forgot password says "email temporarily unavailable" | `SMTP_*` / `MAIL_FROM` aren't set on Render, or Brevo rejected the sender. Check the Render logs and that the sender is verified (Step 8) |
+| Reset email never arrives | Check spam, that `MAIL_FROM` is the verified sender, and Brevo's **Transactional → Logs** page |
