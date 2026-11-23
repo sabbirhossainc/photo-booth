@@ -3,6 +3,7 @@ import { actions } from "../actions";
 const initialState = {
   user: null,
   posts: [],
+  postsLoaded: false,
   loading: false,
   success: null,
   error: null,
@@ -15,7 +16,17 @@ const profileReducer = (state, action) => {
         ...state,
         error: null,
         success: null,
+        posts: [],
+        postsLoaded: false,
         loading: true,
+      };
+    }
+
+    case actions.profile.POSTS_FETCHED: {
+      return {
+        ...state,
+        posts: action.data,
+        postsLoaded: true,
       };
     }
 

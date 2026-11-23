@@ -15,6 +15,7 @@ export const PROFILE_EDIT_ROUTE = "/edit-profile";
 export const POSTS_ENDPOINT = "/posts";
 export const POSTS_NOTIFICATION_ENDPOINT = "/notifications";
 export const POST_DETAILS_ENDPOINT = (id) => `/posts/${id}`;
+export const USER_POSTS_ENDPOINT = (userId) => `/posts/user/${userId}`;
 export const POST_DELETE_ENDPOINT = (id) => `/posts/${id}`;
 export const POSTS_LIKE_ENDPOINT = (id) => `/posts/${id}/like`;
 export const POSTS_COMMENT_ENDPOINT = (id) => `/posts/${id}/comment`;

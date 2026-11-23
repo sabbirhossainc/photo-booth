@@ -180,8 +180,9 @@ The constraints that shape the approach:
   - Sample users are flagged `isSeed: true`; the demo user is flagged `isDemo: true`.
   - It downloads free, Unsplash-licensed photos from Picsum (fixed photo ids, so the same pictures every time) and
     uploads them to Cloudinary under fixed public ids (`photobooth/<env>/seed/...`, `overwrite: true`, so it's
-    idempotent). The images bundled in `apps/web/src/assets/articles/` are not used: they are branded third-party
-    marketing graphics and must not be republished on the public site.
+    idempotent). The branded third-party marketing graphics and personal photos that used to be bundled in
+    `apps/web/src/assets/` have been removed; only the app's own logo files remain there, and the web app's
+    placeholders use the same free Picsum photos or a neutral inline avatar.
   - It upserts sample posts, likes and comments with fixed ids.
 - **Reset:** it deletes posts by the demo user that lack `isSeed`, along with their comments and notifications, and
   restores the demo profile fields. Real users' data is never touched.

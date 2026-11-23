@@ -1,4 +1,4 @@
-import FallbackUserIcon from "../assets/articles/author-1.svg";
+import { FALLBACK_AVATAR } from "./placeholders";
 
 /**
  * Resolve a stored image value to something an <img> can load.
@@ -9,5 +9,5 @@ export const constuctImgUrl = (img) => {
   if (typeof img === "string" && /^https?:\/\//i.test(img.trim())) {
     return img.trim();
   }
-  return FallbackUserIcon;
+  return FALLBACK_AVATAR;
 };

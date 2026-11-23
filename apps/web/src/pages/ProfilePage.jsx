@@ -3,6 +3,7 @@ import { useAxios, useDialog, useProfile } from "../hooks";
 import ProfileHeader from "../components/profile/ProfileHeader";
 import PhotoGrid from "../components/profile/PhotoGrid";
 import fetchProfileDetails from "../utils/fetcher/fetchProfileDetails";
+import fetchProfilePosts from "../utils/fetcher/fetchProfilePosts";
 import { useParams } from "react-router-dom";
 import Loading from "../components/common/Loading";
 import ToastDialog from "../components/modals/ToastDialog";
@@ -14,6 +15,7 @@ const ProfilePage = () => {
 
   useEffect(() => {
     fetchProfileDetails(api, dispatch, id);
+    fetchProfilePosts(api, dispatch, id);
   }, [api, dispatch, id]);
 
   useDialog({

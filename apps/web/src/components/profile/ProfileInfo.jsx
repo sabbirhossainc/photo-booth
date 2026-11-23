@@ -27,8 +27,8 @@ const ProfileInfo = () => {
 
       <div className="flex justify-center sm:justify-start space-x-8 mb-4 mt-2">
         <div>
-          <span className="font-semibold">{state?.user?.name?.length}</span>{" "}
-          posts
+          <span className="font-semibold">{state?.posts?.length ?? 0}</span>{" "}
+          {state?.posts?.length === 1 ? "post" : "posts"}
         </div>
       </div>
 
