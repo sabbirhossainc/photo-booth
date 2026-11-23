@@ -27,8 +27,8 @@ Already done:
 
 Have ready:
 
-- [ ] A GitHub account with access to `github.com/sabbirhossainc/photo-booth`
-- [ ] A way to generate random secrets, either of:
+- [x] A GitHub account with access to `github.com/sabbirhossainc/photo-booth`
+- [x] A way to generate random secrets, either of:
   - `openssl rand -hex 32` (Git Bash)
   - `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
 
@@ -36,8 +36,8 @@ Have ready:
 
 | | Example | Your choice |
 |---|---|---|
-| Render service name | `photobooth-api` → `https://photobooth-api.onrender.com` | |
-| Netlify site name | `photobooth-sabbir` → `https://photobooth-sabbir.netlify.app` | |
+| Render service name | `photobooth-api` → `https://photobooth-api.onrender.com` | ok|
+| Netlify site name | `photobooth-hub` → `https://photobooth-hub.netlify.app` | ok|
 
 If a name is taken, the service picks a different address. That's fine; just use the real addresses in the later
 steps.
@@ -101,8 +101,20 @@ automatically.
    `PORT` is set by Render automatically. Don't add it.
 
 5. Under **Advanced → Health Check Path**, enter `/api/health`.
-6. Click **Create Web Service** and wait for the deploy to finish (a few minutes).
-7. **Check it:** open `https://<your-service>.onrender.com/api/health`. You should see `{"status":"ok"}`.
+6. Under **Advanced → Build Filters**, limit auto-deploys to changes that affect the API. The service builds from the
+   repo root, so without filters **every** push redeploys it, including frontend-only or docs-only changes. Each
+   redeploy costs build minutes and restarts the free instance, so the next visitor gets a cold start.
+
+   | Filter | Paths (one per line) |
+   |---|---|
+   | Included Paths | `apps/api/**`<br>`package.json`<br>`package-lock.json` |
+   | Ignored Paths | `**/*.md` |
+
+   The root `package.json` and `package-lock.json` are included because API dependencies are installed from the root
+   lockfile. Manual deploys (**Manual Deploy → Deploy latest commit**) always work, whatever the filters say.
+
+7. Click **Create Web Service** and wait for the deploy to finish (a few minutes).
+8. **Check it:** open `https://<your-service>.onrender.com/api/health`. You should see `{"status":"ok"}`.
 
 If the deploy log says `Missing required environment variable(s): ...`, add the variable it names. The service
 redeploys on its own.

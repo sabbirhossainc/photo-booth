@@ -207,6 +207,9 @@ The constraints that shape the approach:
     `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CORS_ORIGINS`, `DEMO_EMAIL`,
     `DEMO_PASSWORD`.
   - The secrets are generated with `openssl rand -hex 32`.
+  - Build filters: included paths `apps/api/**`, `package.json` and `package-lock.json`; ignored `**/*.md`. The
+    service builds from the repo root, so without them every push (frontend or docs only) would redeploy and
+    cold-restart the API.
 - **Atlas network access:** `0.0.0.0/0`, because Render's free tier has no static outbound IPs. It's protected by a
   long random database password and a database user that can only read and write the `photobooth*` databases.
 - **Templates:** `apps/api/.env.example` and `apps/web/.env.example` document every variable, without values.

@@ -7,11 +7,20 @@
   command = "npm run build -w apps/web"
   publish = "apps/web/dist"
 
+  # Skip the build when a push doesn't touch the web app (exit 0 = skip,
+  # anything else = build). Saves build minutes and the plan's monthly credits
+  # on API-only or docs-only pushes. A redeploy of the same commit (e.g.
+  # "Trigger deploy" after changing an environment variable) always builds.
+  ignore = """
+    if [ "$CACHED_COMMIT_REF" = "$COMMIT_REF" ]; then exit 1; fi
+    git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- apps/web package.json package-lock.json netlify.toml
+  """
+
 [build.environment]
   NODE_VERSION = "22"
-  # Set VITE_SERVER_BASE_URL in the Netlify UI (Site configuration ->
-  # Environment variables), e.g. https://<service>.onrender.com/api.
-  # It is read at build time, so changing it requires a new deploy.
+  # Public API address, baked into the bundle at build time (not a secret).
+  # Changing it requires a new deploy.
+  VITE_SERVER_BASE_URL = "https://photobooth-api-bts9.onrender.com/api"
 
 # Single-page app: serve index.html for every route so React Router can handle
 # deep links like /profile/:id on refresh.
