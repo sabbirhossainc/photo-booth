@@ -1,0 +1,31 @@
+// routes
+export const HOME_ROUTE = "/";
+export const NOTIFICATION_ROUTE = "/notification";
+
+export const POST_DETAILS_ROUTE = "/post-details";
+export const POST_CREATE_ROUTE = "/create-post";
+
+export const LOGIN_ROUTE = "/login";
+export const REGISTER_ROUTE = "/register";
+
+export const PROFILE_ROUTE = "/profile";
+export const PROFILE_EDIT_ROUTE = "/edit-profile";
+
+// apis
+export const POSTS_ENDPOINT = "/posts";
+export const POSTS_NOTIFICATION_ENDPOINT = "/notifications";
+export const POST_DETAILS_ENDPOINT = (id) => `/posts/${id}`;
+export const POST_DELETE_ENDPOINT = (id) => `/posts/${id}`;
+export const POSTS_LIKE_ENDPOINT = (id) => `/posts/${id}/like`;
+export const POSTS_COMMENT_ENDPOINT = (id) => `/posts/${id}/comment`;
+export const COMMENT_DELETE_ENDPOINT = (id) => `/posts/comment/${id}`;
+
+export const LOGIN_ENDPOINT = "/auth/login";
+export const REGISTER_ENDPOINT = "/auth/signup";
+
+export const CURRENT_USER_ENDPOINT = "/users/me";
+export const USER_PROFILE_ENDPOINT = (id) => `/users/${id}`;
+export const CHANGE_USER_AVATAR = "/users/me/avatar";
+
+export const CHANGE_PASSWORD_ENDPOINT = "/users/me/password";
+export const RESET_PASSWORD_ENDPOINT = "/auth/reset-password";
