@@ -102,7 +102,7 @@ Any SMTP service works. Brevo's free plan sends about 300 emails a day with no c
 The web app sends requests to whichever API `VITE_SERVER_BASE_URL` in `apps/web/.env.local` names. If that is the
 hosted API, the mail settings in your local `apps/api/.env` are not used: the hosted API's environment is.
 
-The step-by-step version for the deployed site is Step 8 of the root [`instructions.md`](../../instructions.md).
+For the deployed site, set the same variables on Render (see [Deployment](../../README.md#deployment) in the root README).
 
 ## Demo account and seed data
 
